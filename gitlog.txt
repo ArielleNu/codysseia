@@ -1,0 +1,11 @@
+* 3a02dcb 2025-10-29 22:25 EDT added my own name to README| 
+|  README.md | 4 +++-
+|  1 file changed, 3 insertions(+), 1 deletion(-)
+
+* 7cd4c7d 2025-10-29 22:11 EDT Add name and netid to readme| 
+|  README.md | 3 +++
+|  1 file changed, 3 insertions(+)
+
+* 7c82239 2025-10-29 22:06 EDT Initial commit  
+   README.md | 2 ++
+   1 file changed, 2 insertions(+)
