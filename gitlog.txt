@@ -1,3 +1,12 @@
+* 52ccf99 2025-10-30 16:48 EDT Added my name to README.md| 
+|  README.md | 3 ++-
+|  1 file changed, 2 insertions(+), 1 deletion(-)
+
+* a5aeeac 2025-10-30 13:16 EDT Name and gitlog added| 
+|  README.md  |  1 +
+|  gitlog.txt | 11 +++++++++++
+|  2 files changed, 12 insertions(+)
+
 * 3a02dcb 2025-10-29 22:25 EDT added my own name to README| 
 |  README.md | 4 +++-
 |  1 file changed, 3 insertions(+), 1 deletion(-)
