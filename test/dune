@@ -1,0 +1,5 @@
+(test
+ (name test_music_recommender)
+ (libraries ounit2 music_recommender)
+ (deps (glob_files_rec ../data/*)))
+
