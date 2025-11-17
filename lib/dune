@@ -1,2 +1,4 @@
 (library
- (name music_recommender))
+ (name music_recommender)
+  (modules song dataset)
+)
