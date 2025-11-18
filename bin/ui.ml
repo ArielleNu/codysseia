@@ -31,6 +31,10 @@ let run () =
   (* Title *)
   let title = W.label ~size:40 "ML Music Recommender" in
 
+  (* Event log *)
+  let log_messages : string list ref = ref [] in
+  let max_log_lines = 10 in
+
   (* Seed Input *)
   let seed_input =
     W.text_input ~prompt:"Enter a song or artist, then click Add" ~size:20 ()
@@ -45,6 +49,15 @@ let run () =
   let seeds_scroll =
     L.make_clip ~h:120 ~scrollbar:true ~scrollbar_inside:true
       ~scrollbar_width:10 seeds_layout
+  in
+
+  (* Event log display *)
+  let log_title = W.label ~size:20 "Event log" in
+  let log_display = W.text_display "Event log:\n(no events yet)" in
+  let log_layout = L.resident log_display in
+  let log_scroll =
+    L.make_clip ~h:100 ~scrollbar:true ~scrollbar_inside:true
+      ~scrollbar_width:10 log_layout
   in
 
   (* CSV file input *)
@@ -84,6 +97,36 @@ let run () =
         let body = header ^ "\n" ^ String.concat "\n" lines in
         W.set_text seeds_display body
   in
+  (* Refresh log display from log_messages *)
+  let refresh_log_display () =
+    let header = "Event log:" in
+    let body =
+      match !log_messages with
+      | [] -> header ^ "\n(no events yet)"
+      | lines -> header ^ "\n" ^ String.concat "\n" lines
+    in
+    W.set_text log_display body
+  in
+
+  (* Append a new log line *)
+  let log_event (msg : string) =
+    let tm = Unix.localtime (Unix.time ()) in
+    let timestamp =
+      Printf.sprintf "%02d:%02d:%02d" tm.Unix.tm_hour tm.Unix.tm_min
+        tm.Unix.tm_sec
+    in
+    let entry = Printf.sprintf "[%s] %s" timestamp msg in
+    let existing = !log_messages in
+    let trimmed =
+      if List.length existing >= max_log_lines then
+        match List.rev existing with
+        | [] -> []
+        | _last :: rev_tail -> List.rev rev_tail
+      else existing
+    in
+    log_messages := entry :: trimmed;
+    refresh_log_display ()
+  in
 
   (* ===== Event bindings ===== *)
 
@@ -94,8 +137,10 @@ let run () =
       if v <> "" then begin
         seeds := !seeds @ [ v ];
         W.set_text seed_input "";
-        refresh_seeds_display ()
-      end)
+        refresh_seeds_display ();
+        log_event (Printf.sprintf "Added seed: \"%s\"" v)
+      end
+      else log_event "Tried to add an empty seed (ignored).")
     add_seed_btn;
 
   (* Clear seeds *)
@@ -103,16 +148,20 @@ let run () =
     ~click:(fun _ ->
       seeds := [];
       refresh_seeds_display ();
-      W.set_text recs_display "Recommendations will appear here.")
+      W.set_text recs_display "Recommendations will appear here.";
+      log_event "Cleared all seeds.")
     clear_seed_btn;
 
   (* Load CSV *)
   W.on_click
     ~click:(fun _ ->
       let path = String.trim (W.get_text csv_input) in
-      if path <> "" then
+      if path <> "" then begin
         let msg = Backend.load_csv path in
-        W.set_text recs_display msg)
+        W.set_text recs_display msg;
+        log_event (Printf.sprintf "Loaded CSV: %s" path)
+      end
+      else log_event "CSV path empty: nothing loaded.")
     load_csv_btn;
 
   (* Generate recommendations *)
@@ -130,7 +179,8 @@ let run () =
                      if artist = "" then song else "- " ^ song ^ " — " ^ artist)
                    recs)
       in
-      W.set_text recs_display lines)
+      W.set_text recs_display lines;
+      log_event "Generated recommendations.")
     recommend_btn;
 
   (* ===== Layout ===== *)
@@ -145,11 +195,14 @@ let run () =
       ]
   in
 
-  let right_column =
+  let mid_column =
     L.tower ~margins:10 [ L.resident recommend_btn; L.resident recs_display ]
   in
+  let right_column = L.tower ~margins:10 [ L.resident log_title; log_scroll ] in
 
-  let main_layout = L.flat ~margins:15 [ left_column; right_column ] in
+  let main_layout =
+    L.flat ~margins:15 [ left_column; mid_column; right_column ]
+  in
 
   let board = Bogue.of_layout main_layout in
   Bogue.run board
