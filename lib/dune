@@ -1,4 +1,3 @@
 (library
  (name music_recommender)
-  (modules song dataset classifier trainer recommender)
-)
+ (modules song dataset classifier trainer recommender evaluator))
