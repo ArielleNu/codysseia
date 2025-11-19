@@ -1,4 +1,4 @@
 (executable
  (public_name music_recommender)
- (name main)
- (libraries music_recommender))
+ (name ui)
+ (libraries music_recommender bogue))
