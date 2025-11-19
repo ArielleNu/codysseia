@@ -1,3 +1,121 @@
+*   ea971e1 2025-11-19 16:20 EST merge main into my branchMerge branch 'main' of github.coecis.cornell.edu:an585/codysseia into ben_classifier
+|\  
+| * 2a378e5 2025-11-18 23:53 EST Delete music_csv directory| | 
+| |  music_csv/.DS_Store              | Bin 6148 -> 0 bytes
+| |  music_csv/.gitignore             |   3 -
+| |  music_csv/.ocamlformat           |   6 --
+| |  music_csv/bin/dune               |   4 --
+| |  music_csv/bin/main.ml            |  45 ---------------
+| |  music_csv/dune                   |   1 -
+| |  music_csv/dune-project           |  26 ---------
+| |  music_csv/lib/dune               |   4 --
+| |  music_csv/lib/playlist.ml        | 103 -----------------------------------
+| |  music_csv/music_csv.opam         |  32 -----------
+| |  music_csv/test/dune              |   2 -
+| |  music_csv/test/test_music_csv.ml |   0
+| |  12 files changed, 226 deletions(-)
+
+| * 55185fd 2025-11-18 23:47 EST pushing csv| | 
+| |  music_csv/.DS_Store              | Bin 0 -> 6148 bytes
+| |  music_csv/.gitignore             |   3 +
+| |  music_csv/.ocamlformat           |   6 ++
+| |  music_csv/bin/dune               |   4 ++
+| |  music_csv/bin/main.ml            |  45 +++++++++++++++
+| |  music_csv/dune                   |   1 +
+| |  music_csv/dune-project           |  26 +++++++++
+| |  music_csv/lib/dune               |   4 ++
+| |  music_csv/lib/playlist.ml        | 103 +++++++++++++++++++++++++++++++++++
+| |  music_csv/music_csv.opam         |  32 +++++++++++
+| |  music_csv/test/dune              |   2 +
+| |  music_csv/test/test_music_csv.ml |   0
+| |  12 files changed, 226 insertions(+)
+
+* | 01df1f7 2025-11-19 16:18 EST Merged csv loader and now all of the different components are merged together. -Added helper functions that properly called the function that removed duplicates from both the recommended list and the original dataset when training. -Added conditions to make the seeding from the GUI case insensitive -Added more functionality to the data loader to normalize the feature vectors -Updated the authors and install md files| | 
+| |  AUTHORS.md         |   7 ++
+| |  INSTALL.md         |  11 +++
+| |  bin/dune           |   8 +-
+| |  bin/terminal.ml    | 127 ++++++++++++++++++++++++++++++
+| |  bin/ui.ml          |  52 +++++++++++--
+| |  lib/data_loader.ml | 206 +++++++++++++++++++++++++++++++++++++++++++++++++
+| |  lib/dataset.ml     |   3 +-
+| |  lib/dune           |   3 +-
+| |  model.bin          | Bin 0 -> 396 bytes
+| |  9 files changed, 407 insertions(+), 10 deletions(-)
+
+* |   8f44ce4 2025-11-19 14:50 EST Merged evaluator and UI, yet to connect them together
+|\ \  
+| * | 92998f9 2025-11-18 10:48 EST Support basic record of event logs| | | 
+| | |  bin/ui.ml | 69 ++++++++++++++++++++++++++++++++++++++++++++++++++-------
+| | |  1 file changed, 61 insertions(+), 8 deletions(-)
+
+| * | 6f007c0 2025-11-17 18:21 EST Initialize dune project structure and add basic Bogue UI
+| |/  | |   
+| |    .gitignore             |   3 +
+| |    .ocamlformat           |   6 ++
+| |    bin/dune               |   4 ++
+| |    bin/ui.ml              | 158 +++++++++++++++++++++++++++++++++++++++++++
+| |    codysseia.opam         |  32 +++++++++
+| |    dune                   |   1 +
+| |    dune-project           |  26 +++++++
+| |    lib/dune               |   2 +
+| |    test/dune              |   2 +
+| |    test/test_codysseia.ml |   0
+| |    10 files changed, 234 insertions(+)
+
+* | a5147d6 2025-11-17 23:23 EST Improve and expand test suite| | 
+| |  test/test_music_recommender.ml | 167 +++++++++++++++++++++++++++++++++++--
+| |  1 file changed, 160 insertions(+), 7 deletions(-)
+
+* | 914b561 2025-11-17 20:41 EST Add evaluator module| | 
+| |  lib/dune          |  3 +--
+| |  lib/evaluator.ml  | 30 ++++++++++++++++++++++++++++++
+| |  lib/evaluator.mli | 18 ++++++++++++++++++
+| |  3 files changed, 49 insertions(+), 2 deletions(-)
+
+* | 530a2e5 2025-11-17 16:35 EST Implemented classifier recommender based on cosine similarity and average of features -created one function for recommending songs based on an input of artists and another function based on an input of songs -updated bin/main.ml to actually print the usage and commented out code that would run with a proposed evaluator and data loader (from csv). it is commented out so the code builds and runs for now, until the other features are added. -added some simple test cases to the test folder, yet to add more and continue commenting code for clarity| | 
+| |  bin/main.ml                    | 65 ++++++++++++++++++++++++++++++-
+| |  lib/dune                       |  2 +-
+| |  lib/recommender.ml             | 78 ++++++++++++++++++++++++++++++++++++++
+| |  lib/recommender.mli            | 21 ++++++++++
+| |  test/test_music_recommender.ml | 44 ++++++++++++++++++++-
+| |  5 files changed, 206 insertions(+), 4 deletions(-)
+
+* | b688c61 2025-11-17 15:39 EST Implement classifier trainer and functionality with train_model function and initialization and helper functions for the classifier. -the classifier is a k-means model with k centroids, and I created the classifier file with functions such as euclidean square distance, finding the nearest centroid, and the actual training function. The model is saved as a binary file to a certain directory as specified when you run the program -also added a print usage to the main.ml file, did not call on it yet. evaluation of the classifier and the actual recommender of songs is yet to be implemented. -calling on the classifier function can also allow you to print useful metrics such as within-cluster variance. -testing has been done separately but soon to be updated in the testing file| | 
+| |  bin/main.ml        |  10 ++++
+| |  lib/classifier.ml  | 142 +++++++++++++++++++++++++++++++++++++++++++++++++
+| |  lib/classifier.mli |  36 +++++++++++++
+| |  lib/dune           |   2 +-
+| |  lib/trainer.ml     |  30 +++++++++++
+| |  lib/trainer.mli    |  12 +++++
+| |  6 files changed, 231 insertions(+), 1 deletion(-)
+
+* | 576677d 2025-11-17 14:15 EST Implement the type representations of songs and the entire dataset. completed interface files for the two types and added RI and AF for each for song, create a constructor with members such as features, id, title artist for dataset, create a list representation of the dataset of songs, and functions to split the data into batches for testing and validation. added functions to find the songs by id and by artist from the dataset reprsentation added the merged csv file from our music dataset, to be used by the classifier/model| | 
+| |  data/merged_songs.csv | 25197 ++++++++++++++++++++++++++++++++++++++++++++
+| |  lib/dataset.ml        |    75 +
+| |  lib/dataset.mli       |    30 +
+| |  lib/dune              |     4 +-
+| |  lib/song.ml           |    19 +
+| |  lib/song.mli          |    24 +
+| |  6 files changed, 25348 insertions(+), 1 deletion(-)
+
+* | 9901a7a 2025-11-17 13:57 EST Implement the startup of the project
+|/  |   
+|    .gitignore                     |  3 +++
+|    .ocamlformat                   |  6 ++++++
+|    bin/dune                       |  4 ++++
+|    bin/main.ml                    |  1 +
+|    dune                           |  1 +
+|    dune-project                   | 26 ++++++++++++++++++++++++++
+|    lib/dune                       |  2 ++
+|    music_recommender.opam         | 32 ++++++++++++++++++++++++++++++++
+|    test/dune                      |  5 +++++
+|    test/test_music_recommender.ml |  6 ++++++
+|    10 files changed, 86 insertions(+)
+
+* 8f66201 2025-10-30 16:50 EDT Updated gitlog.txt| 
+|  gitlog.txt | 9 +++++++++
+|  1 file changed, 9 insertions(+)
+
 * 52ccf99 2025-10-30 16:48 EDT Added my name to README.md| 
 |  README.md | 3 ++-
 |  1 file changed, 2 insertions(+), 1 deletion(-)
