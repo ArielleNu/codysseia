@@ -67,9 +67,10 @@ let find_by_id ds wanted_id =
   search 0
 
 let songs_by_artist ds artist_name =
+  let query = String.lowercase_ascii artist_name in
   let acc = ref [] in
   for i = 0 to size ds - 1 do
     let s = ds.songs.(i) in
-    if String.equal (Song.artist s) artist_name then acc := s :: !acc
+    if String.lowercase_ascii (Song.artist s) = query then acc := s :: !acc
   done;
   List.rev !acc

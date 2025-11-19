@@ -1,4 +1,10 @@
 (executable
  (public_name music_recommender)
  (name ui)
- (libraries music_recommender bogue))
+ (libraries music_recommender bogue csv))
+
+(executable
+ (name terminal)
+ (modules terminal)
+ (libraries music_recommender csv)
+)

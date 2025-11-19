@@ -1,22 +1,60 @@
 open Bogue
+open Music_recommender
 module W = Widget
 module L = Layout
 
 (* ========= Backend ========= *)
 
 module Backend = struct
-  (* CSV loading -- To be implemented *)
-  let load_csv (path : string) : string =
-    Printf.sprintf "Loaded dataset from: %s." path
+  let dataset_ref : Dataset.t option ref = ref None
+  let model_ref : Classifier.t option ref = ref None
 
-  (* Recommendation -- To be implemented *)
+  (* Assume the trained model is saved as "model.bin" in the root level *)
+  let default_model_path = "model.bin"
+
+  let load_csv (path : string) : string =
+    try
+      let songs = Data_loader.load_songs path in
+      let song_count = List.length songs in
+      let ds = Dataset.of_songs songs in
+      dataset_ref := Some ds;
+
+      (* Try to load the model at the same time *)
+      let model_result =
+        try
+          let m = Classifier.load default_model_path in
+          model_ref := Some m;
+          Printf.sprintf " and loaded model '%s'." default_model_path
+        with _ ->
+          model_ref := None;
+          Printf.sprintf
+            ". WARNING: could not load model '%s' (run training first)."
+            default_model_path
+      in
+      Printf.sprintf "Loaded %d songs from '%s'%s" song_count path model_result
+    with
+    | Data_loader.Load_error msg -> Printf.sprintf "Error loading CSV: %s" msg
+    | exn ->
+        Printf.sprintf "Unexpected error loading CSV: %s"
+          (Printexc.to_string exn)
+
   let recommend (seeds : string list) : (string * string) list =
-    match seeds with
-    | [] -> [ ("Add some favorite songs/artists first.", "") ]
-    | _ ->
+    match (!dataset_ref, !model_ref) with
+    | None, _ -> [ ("Load a CSV dataset first.", "") ]
+    | _, None ->
         [
-          ("Song A", "Artist X"); ("Song B", "Artist Y"); ("Song C", "Artist Z");
+          ( "Model not loaded. Make sure 'model.bin' exists in the project root.",
+            "" );
         ]
+    | Some ds, Some model -> (
+        match seeds with
+        | [] -> [ ("Add some favorite songs/artists first.", "") ]
+        | _ ->
+            let recs =
+              Recommender.recommend_by_artists ~model ~dataset:ds ~artists:seeds
+                ~limit:20
+            in
+            List.map (fun s -> (Song.title s, Song.artist s)) recs)
 end
 
 (* ========= UI ========= *)
