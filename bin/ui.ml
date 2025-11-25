@@ -83,6 +83,8 @@ let run () =
   (* Event log *)
   let log_messages : string list ref = ref [] in
   let max_log_lines = 10 in
+  (* Log clear button *)
+  let clear_log_btn = W.button "Clear Log" in
 
   (* Seed Input *)
   let seed_input =
@@ -107,7 +109,7 @@ let run () =
 
   (* Event log display *)
   let log_title = W.label ~size:20 "Event log" in
-  let log_display = W.text_display "Event log:\n(no events yet)" in
+  let log_display = W.text_display "(No events yet)" in
   let log_layout = L.resident log_display in
   let log_scroll =
     L.make_clip ~h:100 ~scrollbar:true ~scrollbar_inside:true
@@ -162,10 +164,10 @@ let run () =
   in
   (* Refresh log display from log_messages *)
   let refresh_log_display () =
-    let header = "Event log:" in
+    let header = "" in
     let body =
       match !log_messages with
-      | [] -> header ^ "\n(no events yet)"
+      | [] -> header ^ "\n(No events yet)"
       | lines -> header ^ "\n" ^ String.concat "\n" lines
     in
     W.set_text log_display body
@@ -241,6 +243,12 @@ let run () =
             refresh_seeds_display ();
             log_event (Printf.sprintf "Deleted seed #%d: \"%s\"" idx removed))
     delete_seed_btn;
+  (* Clear log *)
+  W.on_click
+    ~click:(fun _ ->
+      log_messages := [];
+      refresh_log_display ())
+    clear_log_btn;
 
   (* Load CSV *)
   W.on_click
@@ -294,7 +302,10 @@ let run () =
   let mid_column =
     L.tower ~margins:10 [ L.resident recommend_btn; L.resident recs_display ]
   in
-  let right_column = L.tower ~margins:10 [ L.resident log_title; log_scroll ] in
+  let right_column =
+    L.tower ~margins:10
+      [ L.resident log_title; log_scroll; L.resident clear_log_btn ]
+  in
 
   let main_layout =
     L.flat ~margins:15 [ left_column; mid_column; right_column ]
