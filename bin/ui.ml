@@ -82,7 +82,7 @@ let run () =
 
   (* Event log *)
   let log_messages : string list ref = ref [] in
-  let max_log_lines = 10 in
+  let max_log_lines = 15 in
   (* Log clear button *)
   let clear_log_btn = W.button "Clear Log" in
 
@@ -94,13 +94,7 @@ let run () =
   let clear_seed_btn = W.button "Clear" in
 
   (* Seeds display *)
-  let seeds_display = W.text_display "Current seeds:\n(Empty)" in
-  let seeds_layout = L.resident seeds_display in
-  (* Make the seeds display scrollable *)
-  let seeds_scroll =
-    L.make_clip ~h:120 ~scrollbar:true ~scrollbar_inside:true
-      ~scrollbar_width:10 seeds_layout
-  in
+  let seeds_display = W.text_display ~w:300 ~h:280 "Current seeds:\n(Empty)" in
   (* Precise seed deletion button*)
   let delete_seed_input =
     W.text_input ~prompt:"Index to delete (1..n)" ~size:18 ()
@@ -109,12 +103,7 @@ let run () =
 
   (* Event log display *)
   let log_title = W.label ~size:20 "Event log" in
-  let log_display = W.text_display "(No events yet)" in
-  let log_layout = L.resident log_display in
-  let log_scroll =
-    L.make_clip ~h:100 ~scrollbar:true ~scrollbar_inside:true
-      ~scrollbar_width:10 log_layout
-  in
+  let log_display = W.text_display ~w:300 ~h:250 "(No events yet)" in
 
   (* CSV file input *)
   let csv_input = W.text_input ~prompt:"Dataset CSV path" ~size:20 () in
@@ -124,13 +113,13 @@ let run () =
   let recommend_btn = W.button "Recommend playlist" in
   let recs_display = W.text_display "Recommendations will appear here." in
 
-  (* Update the seeds text display - show only last 7 seeds *)
+  (* Update the seeds text display - show only last 15 seeds *)
   let refresh_seeds_display () =
     match !seeds with
     | [] -> W.set_text seeds_display "Current seeds:\n(Empty)"
     | lst ->
         let total = List.length lst in
-        let max_show = 7 in
+        let max_show = 15 in
         let shown =
           if total <= max_show then lst
           else
@@ -293,7 +282,7 @@ let run () =
       [
         L.resident title;
         L.resident seed_input;
-        seeds_scroll;
+        L.resident seeds_display;
         seed_buttons_row;
         csv_row;
       ]
@@ -304,7 +293,7 @@ let run () =
   in
   let right_column =
     L.tower ~margins:10
-      [ L.resident log_title; log_scroll; L.resident clear_log_btn ]
+      [ L.resident log_title; L.resident log_display; L.resident clear_log_btn ]
   in
 
   let main_layout =
