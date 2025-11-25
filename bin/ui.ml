@@ -62,6 +62,17 @@ end
 (** Global UI Scaling *)
 let () = Theme.set_scale 2.0
 
+(** Safe conversion from string to int option *)
+let int_of_string_opt s = try Some (int_of_string s) with _ -> None
+
+(* Helper function: Remove element at index n (0-based) from a list *)
+let remove_nth n lst =
+  let rec aux i = function
+    | [] -> []
+    | x :: xs -> if i = n then xs else x :: aux (i + 1) xs
+  in
+  aux 0 lst
+
 let run () =
   (* In-memory list of user seed songs/artists *)
   let seeds : string list ref = ref [] in
@@ -88,6 +99,11 @@ let run () =
     L.make_clip ~h:120 ~scrollbar:true ~scrollbar_inside:true
       ~scrollbar_width:10 seeds_layout
   in
+  (* Precise seed deletion button*)
+  let delete_seed_input =
+    W.text_input ~prompt:"Index to delete (1..n)" ~size:18 ()
+  in
+  let delete_seed_btn = W.button "Delete seed" in
 
   (* Event log display *)
   let log_title = W.label ~size:20 "Event log" in
@@ -126,12 +142,21 @@ let run () =
             drop (total - max_show) lst
         in
         let header =
-          if total <= max_show then "Current seeds:"
+          if total <= max_show then "Current seeds (indexed from 1):"
           else
-            Printf.sprintf "Current seeds (showing last %d of %d):" max_show
+            Printf.sprintf
+              "Current seeds (showing last %d of %d, indexed from 1):" max_show
               total
         in
-        let lines = List.map (fun s -> "- " ^ s) shown in
+        (* Indexing *)
+        let start_index = total - List.length shown + 1 in
+        let _, lines =
+          List.fold_left
+            (fun (i, acc) s ->
+              let line = Printf.sprintf "%d. %s" i s in
+              (i + 1, acc @ [ line ]))
+            (start_index, []) shown
+        in
         let body = header ^ "\n" ^ String.concat "\n" lines in
         W.set_text seeds_display body
   in
@@ -190,6 +215,33 @@ let run () =
       log_event "Cleared all seeds.")
     clear_seed_btn;
 
+  (* Delete one seed by index*)
+  W.on_click
+    ~click:(fun _ ->
+      let txt = String.trim (W.get_text delete_seed_input) in
+      match int_of_string_opt txt with
+      | None ->
+          log_event
+            (Printf.sprintf
+               "Delete failed: \"%s\" is not a valid integer index." txt)
+      | Some idx ->
+          let total = List.length !seeds in
+          if idx < 1 || idx > total then
+            log_event
+              (Printf.sprintf "Delete failed: index %d is out of range (1..%d)."
+                 idx total)
+          else
+            let zero_based = idx - 1 in
+            let old_seeds = !seeds in
+            let removed =
+              try List.nth old_seeds zero_based with _ -> "(unknown)"
+            in
+            seeds := remove_nth zero_based old_seeds;
+            W.set_text delete_seed_input "";
+            refresh_seeds_display ();
+            log_event (Printf.sprintf "Deleted seed #%d: \"%s\"" idx removed))
+    delete_seed_btn;
+
   (* Load CSV *)
   W.on_click
     ~click:(fun _ ->
@@ -222,14 +274,20 @@ let run () =
     recommend_btn;
 
   (* ===== Layout ===== *)
+  let seed_buttons_row =
+    L.flat_of_w
+      [ add_seed_btn; clear_seed_btn; delete_seed_btn; delete_seed_input ]
+  in
+  let csv_row = L.flat_of_w [ csv_input; load_csv_btn ] in
+
   let left_column =
     L.tower ~margins:10 ~clip:true
       [
         L.resident title;
         L.resident seed_input;
         seeds_scroll;
-        L.flat_of_w [ add_seed_btn; clear_seed_btn ];
-        L.flat_of_w [ csv_input; load_csv_btn ];
+        seed_buttons_row;
+        csv_row;
       ]
   in
 
