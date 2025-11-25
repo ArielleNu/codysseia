@@ -2,6 +2,7 @@ open Bogue
 open Music_recommender
 module W = Widget
 module L = Layout
+module P = Popup
 
 (* ========= Backend ========= *)
 
@@ -79,6 +80,22 @@ let run () =
 
   (* Title *)
   let title = W.label ~size:40 "ML Music Recommender" in
+
+  (* About button *)
+  let about_btn = W.button "About" in
+
+  let about_text =
+    "ML Music Recommender\n\
+     Version: 1.0\n\n\n\
+    \ Authors:\n\
+     - Arielle\n\
+     - Ben\n\
+     - Breevo\n\
+     - Thomas\n\n\
+    \     \n\
+    \     \n\
+     Cornell FA25 CS-3110 "
+  in
 
   (* Event log *)
   let log_messages : string list ref = ref [] in
@@ -276,11 +293,12 @@ let run () =
       [ add_seed_btn; clear_seed_btn; delete_seed_btn; delete_seed_input ]
   in
   let csv_row = L.flat_of_w [ csv_input; load_csv_btn ] in
+  let title_row = L.flat_of_w [ title; about_btn ] in
 
   let left_column =
     L.tower ~margins:10 ~clip:true
       [
-        L.resident title;
+        title_row;
         L.resident seed_input;
         L.resident seeds_display;
         seed_buttons_row;
@@ -299,6 +317,11 @@ let run () =
   let main_layout =
     L.flat ~margins:15 [ left_column; mid_column; right_column ]
   in
+  (* About popup: modal info box on top of main_layout *)
+  W.on_click
+    ~click:(fun _ ->
+      Popup.info ~w:420 ~h:260 ~button:"Close" about_text main_layout)
+    about_btn;
 
   let board = Bogue.of_layout main_layout in
   Bogue.run board
