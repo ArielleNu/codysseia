@@ -81,9 +81,18 @@ let random_bg () =
   let b = Random.int 200 + 30 in
   L.opaque_bg (r, g, b)
 
+(* Seed mode type *)
+type seed_mode =
+  | Mode_songs
+  | Mode_artists
+  | Mode_both
+
 let run () =
   (* In-memory list of user seed songs/artists *)
   let seeds : string list ref = ref [] in
+
+  (* Current mode (UI-only) *)
+  let current_mode : seed_mode ref = ref Mode_artists in
 
   (* Title *)
   let title = W.label ~size:40 "ML Music Recommender" in
@@ -144,6 +153,13 @@ let run () =
   (* CSV file input *)
   let csv_input = W.text_input ~prompt:"Dataset CSV path" ~size:20 () in
   let load_csv_btn = W.button "Load CSV" in
+
+  (* Recommendation mode *)
+  let mode_title = W.label ~size:16 "Recommendation mode:" in
+  let mode_status = W.label ~size:14 "Current: Artists only" in
+  let mode_songs_btn = W.button "Songs only" in
+  let mode_artists_btn = W.button "Artists only" in
+  let mode_both_btn = W.button "Songs + Artists" in
 
   (* Recommendations *)
   let recommend_btn = W.button "Recommend playlist" in
@@ -217,6 +233,20 @@ let run () =
     log_messages := entry :: trimmed;
     refresh_log_display ()
   in
+  (* Helper: pretty-print mode *)
+  let mode_to_string = function
+    | Mode_songs -> "Songs only"
+    | Mode_artists -> "Artists only"
+    | Mode_both -> "Songs + Artists"
+  in
+
+  (* Helper: set mode & update UI/log *)
+  let set_mode m =
+    current_mode := m;
+    let s = mode_to_string m in
+    W.set_text mode_status ("Current: " ^ s);
+    log_event (Printf.sprintf "Switched seed mode to %s." s)
+  in
 
   (* ===== Event bindings ===== *)
 
@@ -268,6 +298,14 @@ let run () =
             refresh_seeds_display ();
             log_event (Printf.sprintf "Deleted seed #%d: \"%s\"" idx removed))
     delete_seed_btn;
+
+  (* Mode buttons *)
+  W.on_click ~click:(fun _ -> set_mode Mode_songs) mode_songs_btn;
+
+  W.on_click ~click:(fun _ -> set_mode Mode_artists) mode_artists_btn;
+
+  W.on_click ~click:(fun _ -> set_mode Mode_both) mode_both_btn;
+
   (* Clear log *)
   W.on_click
     ~click:(fun _ ->
@@ -291,6 +329,7 @@ let run () =
   W.on_click
     ~click:(fun _ ->
       let recs = Backend.recommend !seeds in
+      let mode_str = mode_to_string !current_mode in
       let lines =
         match recs with
         | [] -> "No recommendations."
@@ -303,7 +342,8 @@ let run () =
                    recs)
       in
       W.set_text recs_display lines;
-      log_event "Generated recommendations.")
+      log_event
+        (Printf.sprintf "Generated recommendations (mode: %s)." mode_str))
     recommend_btn;
 
   (* ===== Layout ===== *)
@@ -316,11 +356,16 @@ let run () =
   let theme_row =
     L.flat_of_w [ light_mode_btn; dark_mode_btn; random_color_btn ]
   in
+  let mode_row =
+    L.flat_of_w [ mode_title; mode_songs_btn; mode_artists_btn; mode_both_btn ]
+  in
 
   let left_column =
     L.tower ~margins:10 ~clip:true
       [
         title_row;
+        mode_row;
+        L.resident mode_status;
         L.resident seed_input;
         L.resident seeds_display;
         seed_buttons_row;
@@ -359,6 +404,7 @@ let run () =
       L.set_background main_layout (Some dark_bg);
       log_event "Switched to Dark theme.")
     dark_mode_btn;
+
   (* Random background theme *)
   W.on_click
     ~click:(fun _ ->
