@@ -74,12 +74,31 @@ let remove_nth n lst =
   in
   aux 0 lst
 
+(* Generate a random opaque color *)
+let random_bg () =
+  let r = Random.int 200 + 30 in
+  let g = Random.int 200 + 30 in
+  let b = Random.int 200 + 30 in
+  L.opaque_bg (r, g, b)
+
 let run () =
   (* In-memory list of user seed songs/artists *)
   let seeds : string list ref = ref [] in
 
   (* Title *)
   let title = W.label ~size:40 "ML Music Recommender" in
+
+  (* Theme backgrounds *)
+  let switch_bg_title = W.label ~size:16 "Switch Theme:" in
+
+  let light_bg = L.opaque_bg (245, 245, 245) in
+  let dark_bg = L.opaque_bg (100, 100, 100) in
+
+  (* Theme mode buttons *)
+  let light_mode_btn = W.button "Light" in
+  let dark_mode_btn = W.button "Dark" in
+
+  let random_color_btn = W.button "Super Secret Settings" in
 
   (* About button *)
   let about_btn = W.button "About" in
@@ -294,6 +313,9 @@ let run () =
   in
   let csv_row = L.flat_of_w [ csv_input; load_csv_btn ] in
   let title_row = L.flat_of_w [ title; about_btn ] in
+  let theme_row =
+    L.flat_of_w [ light_mode_btn; dark_mode_btn; random_color_btn ]
+  in
 
   let left_column =
     L.tower ~margins:10 ~clip:true
@@ -311,12 +333,40 @@ let run () =
   in
   let right_column =
     L.tower ~margins:10
-      [ L.resident log_title; L.resident log_display; L.resident clear_log_btn ]
+      [
+        L.resident log_title;
+        L.resident log_display;
+        L.resident clear_log_btn;
+        L.resident switch_bg_title;
+        theme_row;
+      ]
   in
 
   let main_layout =
-    L.flat ~margins:15 [ left_column; mid_column; right_column ]
+    L.flat ~margins:15 ~background:light_bg
+      [ left_column; mid_column; right_column ]
   in
+
+  (* Light / Dark theme switching by changing main_layout background *)
+  W.on_click
+    ~click:(fun _ ->
+      L.set_background main_layout (Some light_bg);
+      log_event "Switched to Light theme.")
+    light_mode_btn;
+
+  W.on_click
+    ~click:(fun _ ->
+      L.set_background main_layout (Some dark_bg);
+      log_event "Switched to Dark theme.")
+    dark_mode_btn;
+  (* Random background theme *)
+  W.on_click
+    ~click:(fun _ ->
+      let bg = random_bg () in
+      L.set_background main_layout (Some bg);
+      log_event "Switched to a random background color.")
+    random_color_btn;
+
   (* About popup: modal info box on top of main_layout *)
   W.on_click
     ~click:(fun _ ->
