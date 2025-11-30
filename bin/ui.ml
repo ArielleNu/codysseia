@@ -61,7 +61,7 @@ end
 (* ========= UI ========= *)
 
 (** Global UI Scaling *)
-let () = Theme.set_scale 2.0
+let () = Theme.set_scale 1.8
 
 (** Safe conversion from string to int option *)
 let int_of_string_opt s = try Some (int_of_string s) with _ -> None
@@ -74,12 +74,27 @@ let remove_nth n lst =
   in
   aux 0 lst
 
-(* Generate a random opaque color *)
-let random_bg () =
-  let r = Random.int 200 + 30 in
-  let g = Random.int 200 + 30 in
-  let b = Random.int 200 + 30 in
-  L.opaque_bg (r, g, b)
+(* Clamp a color channel to [0, 255] *)
+let clamp x = max 0 (min 255 x)
+
+(* Make a background slightly lighter *)
+let lighten_bg (r, g, b) amount =
+  (clamp (r + amount), clamp (g + amount), clamp (b + amount))
+
+let light_card_bg = L.opaque_bg (255, 255, 255)
+let dark_card_bg = L.opaque_bg (235, 235, 235)
+let card_layouts : L.t list ref = ref []
+let button_wrappers : L.t list ref = ref []
+
+let flat_button btn =
+  let lay = L.tower ~margins:4 ~background:light_card_bg [ L.resident btn ] in
+  button_wrappers := lay :: !button_wrappers;
+  lay
+
+let card ?(pad = 12) content =
+  let lay = L.tower ~margins:pad ~background:light_card_bg [ content ] in
+  card_layouts := lay :: !card_layouts;
+  lay
 
 (* Seed mode type *)
 type seed_mode =
@@ -87,15 +102,20 @@ type seed_mode =
   | Mode_artists
   | Mode_both
 
-let run () =
+(* Create the main application UI and return the layout *)
+let create_main_ui initial_mode =
+  (* Clear previous card/button references *)
+  card_layouts := [];
+  button_wrappers := [];
+
   (* In-memory list of user seed songs/artists *)
   let seeds : string list ref = ref [] in
 
   (* Current mode (UI-only) *)
-  let current_mode : seed_mode ref = ref Mode_artists in
+  let current_mode : seed_mode ref = ref initial_mode in
 
   (* Title *)
-  let title = W.label ~size:40 "ML Music Recommender" in
+  let title = W.label ~fg:(0, 90, 140, 255) ~size:44 "ML Music Recommender" in
 
   (* Theme backgrounds *)
   let switch_bg_title = W.label ~size:16 "Switch Theme:" in
@@ -148,22 +168,28 @@ let run () =
 
   (* Event log display *)
   let log_title = W.label ~size:20 "Event log" in
-  let log_display = W.text_display ~w:300 ~h:250 "(No events yet)" in
+  let log_display = W.text_display ~w:340 ~h:260 "(No events yet)" in
 
   (* CSV file input *)
   let csv_input = W.text_input ~prompt:"Dataset CSV path" ~size:20 () in
   let load_csv_btn = W.button "Load CSV" in
 
-  (* Recommendation mode *)
+  (* Mode title without toggle buttons *)
   let mode_title = W.label ~size:16 "Recommendation mode:" in
-  let mode_status = W.label ~size:14 "Current: Artists only" in
-  let mode_songs_btn = W.button "Songs only" in
-  let mode_artists_btn = W.button "Artists only" in
-  let mode_both_btn = W.button "Songs + Artists" in
+  let mode_to_string = function
+    | Mode_songs -> "Songs only"
+    | Mode_artists -> "Artists only"
+    | Mode_both -> "Songs + Artists"
+  in
+  let mode_status =
+    W.label ~size:14 ("Current: " ^ mode_to_string initial_mode)
+  in
 
   (* Recommendations *)
   let recommend_btn = W.button "Recommend playlist" in
-  let recs_display = W.text_display "Recommendations will appear here." in
+  let recs_display =
+    W.text_display ~w:360 ~h:360 "Recommendations will appear here."
+  in
 
   (* Update the seeds text display - show only last 15 seeds *)
   let refresh_seeds_display () =
@@ -233,20 +259,6 @@ let run () =
     log_messages := entry :: trimmed;
     refresh_log_display ()
   in
-  (* Helper: pretty-print mode *)
-  let mode_to_string = function
-    | Mode_songs -> "Songs only"
-    | Mode_artists -> "Artists only"
-    | Mode_both -> "Songs + Artists"
-  in
-
-  (* Helper: set mode & update UI/log *)
-  let set_mode m =
-    current_mode := m;
-    let s = mode_to_string m in
-    W.set_text mode_status ("Current: " ^ s);
-    log_event (Printf.sprintf "Switched seed mode to %s." s)
-  in
 
   (* ===== Event bindings ===== *)
 
@@ -299,13 +311,6 @@ let run () =
             log_event (Printf.sprintf "Deleted seed #%d: \"%s\"" idx removed))
     delete_seed_btn;
 
-  (* Mode buttons *)
-  W.on_click ~click:(fun _ -> set_mode Mode_songs) mode_songs_btn;
-
-  W.on_click ~click:(fun _ -> set_mode Mode_artists) mode_artists_btn;
-
-  W.on_click ~click:(fun _ -> set_mode Mode_both) mode_both_btn;
-
   (* Clear log *)
   W.on_click
     ~click:(fun _ ->
@@ -348,47 +353,64 @@ let run () =
 
   (* ===== Layout ===== *)
   let seed_buttons_row =
-    L.flat_of_w
-      [ add_seed_btn; clear_seed_btn; delete_seed_btn; delete_seed_input ]
+    L.flat ~margins:6
+      [
+        flat_button add_seed_btn;
+        flat_button clear_seed_btn;
+        flat_button delete_seed_btn;
+        L.resident delete_seed_input;
+      ]
   in
-  let csv_row = L.flat_of_w [ csv_input; load_csv_btn ] in
-  let title_row = L.flat_of_w [ title; about_btn ] in
+  let csv_row =
+    L.flat ~margins:6 [ L.resident csv_input; flat_button load_csv_btn ]
+  in
+  let title_row = L.flat [ L.resident title; flat_button about_btn ] in
   let theme_row =
-    L.flat_of_w [ light_mode_btn; dark_mode_btn; random_color_btn ]
+    L.flat
+      [
+        flat_button light_mode_btn;
+        flat_button dark_mode_btn;
+        flat_button random_color_btn;
+      ]
   in
+
+  (* Mode row now just shows status, no toggle buttons *)
   let mode_row =
-    L.flat_of_w [ mode_title; mode_songs_btn; mode_artists_btn; mode_both_btn ]
+    L.tower ~margins:6 [ L.resident mode_title; L.resident mode_status ]
   in
 
   let left_column =
-    L.tower ~margins:10 ~clip:true
+    L.tower ~margins:15 ~clip:true
       [
-        title_row;
-        mode_row;
-        L.resident mode_status;
-        L.resident seed_input;
-        L.resident seeds_display;
-        seed_buttons_row;
-        csv_row;
+        card (L.tower [ title_row ]);
+        card (L.tower [ mode_row ]);
+        card
+          (L.tower
+             [
+               L.resident seed_input; L.resident seeds_display; seed_buttons_row;
+             ]);
+        card (L.tower [ csv_row ]);
       ]
   in
 
   let mid_column =
-    L.tower ~margins:10 [ L.resident recommend_btn; L.resident recs_display ]
+    L.tower ~margins:15
+      [ card (flat_button recommend_btn); card (L.resident recs_display) ]
   in
   let right_column =
-    L.tower ~margins:10
+    L.tower ~margins:15
       [
-        L.resident log_title;
-        L.resident log_display;
-        L.resident clear_log_btn;
-        L.resident switch_bg_title;
-        theme_row;
+        (* Event log card *)
+        card (L.tower [ L.resident log_title; L.resident log_display ]);
+        (* Clear log button card *)
+        card (flat_button clear_log_btn);
+        (* Theme buttons card *)
+        card (L.tower [ L.resident switch_bg_title; theme_row ]);
       ]
   in
 
   let main_layout =
-    L.flat ~margins:15 ~background:light_bg
+    L.flat ~margins:25 ~background:light_bg
       [ left_column; mid_column; right_column ]
   in
 
@@ -396,21 +418,59 @@ let run () =
   W.on_click
     ~click:(fun _ ->
       L.set_background main_layout (Some light_bg);
+
+      List.iter
+        (fun lay -> L.set_background lay (Some light_card_bg))
+        !card_layouts;
+
+      List.iter
+        (fun lay -> L.set_background lay (Some light_card_bg))
+        !button_wrappers;
+
       log_event "Switched to Light theme.")
     light_mode_btn;
 
   W.on_click
     ~click:(fun _ ->
       L.set_background main_layout (Some dark_bg);
+
+      List.iter
+        (fun lay -> L.set_background lay (Some dark_card_bg))
+        !card_layouts;
+
+      List.iter
+        (fun lay -> L.set_background lay (Some dark_card_bg))
+        !button_wrappers;
+
       log_event "Switched to Dark theme.")
     dark_mode_btn;
 
   (* Random background theme *)
   W.on_click
     ~click:(fun _ ->
-      let bg = random_bg () in
-      L.set_background main_layout (Some bg);
-      log_event "Switched to a random background color.")
+      (* Generate a random base color *)
+      let r = Random.int 200 + 30 in
+      let g = Random.int 200 + 30 in
+      let b = Random.int 200 + 30 in
+
+      let main_bg = L.opaque_bg (r, g, b) in
+
+      (* Cards/buttons are slightly lighter for contrast *)
+      let cr, cg, cb = lighten_bg (r, g, b) 25 in
+      let card_bg = L.opaque_bg (cr, cg, cb) in
+
+      (* Apply to main window *)
+      L.set_background main_layout (Some main_bg);
+
+      (* Apply to all cards *)
+      List.iter (fun lay -> L.set_background lay (Some card_bg)) !card_layouts;
+
+      (* Apply to all button wrappers *)
+      List.iter
+        (fun lay -> L.set_background lay (Some card_bg))
+        !button_wrappers;
+
+      log_event "Switched to a random themed color scheme.")
     random_color_btn;
 
   (* About popup: modal info box on top of main_layout *)
@@ -419,7 +479,99 @@ let run () =
       Popup.info ~w:420 ~h:260 ~button:"Close" about_text main_layout)
     about_btn;
 
-  let board = Bogue.of_layout main_layout in
+  main_layout
+
+(* Create splash screen and connection to main UI *)
+let create_splash_screen () =
+  (* Splash background *)
+  let splash_bg = L.opaque_bg (30, 60, 100) in
+
+  (* Title *)
+  let title =
+    W.label ~fg:(255, 255, 255, 255) ~size:56 "OCaml Music Recommender"
+  in
+  let subtitle =
+    W.label ~fg:(200, 220, 255, 255) ~size:20 "Choose your recommendation mode"
+  in
+
+  (* Create three large mode buttons*)
+  let songs_label = W.label ~size:28 "Songs Only" in
+  let artists_label = W.label ~size:28 "Artists Only" in
+  let both_label = W.label ~size:28 "Songs + Artists" in
+
+  (* Placeholder for transitioning to main UI *)
+  let transition_ref : (seed_mode -> unit) option ref = ref None in
+
+  W.on_click
+    ~click:(fun _ ->
+      match !transition_ref with
+      | Some f -> f Mode_songs
+      | None -> ())
+    songs_label;
+
+  W.on_click
+    ~click:(fun _ ->
+      match !transition_ref with
+      | Some f -> f Mode_artists
+      | None -> ())
+    artists_label;
+
+  W.on_click
+    ~click:(fun _ ->
+      match !transition_ref with
+      | Some f -> f Mode_both
+      | None -> ())
+    both_label;
+
+  let button_card label =
+    L.tower ~margins:20
+      ~background:(L.opaque_bg (70, 110, 160))
+      [ L.resident label ]
+  in
+
+  let buttons_column =
+    L.tower ~margins:25
+      [
+        button_card songs_label;
+        button_card artists_label;
+        button_card both_label;
+      ]
+  in
+
+  let splash_layout =
+    L.tower ~margins:50 ~background:splash_bg
+      [
+        L.resident title;
+        L.empty ~w:50 ~h:20 ();
+        L.resident subtitle;
+        L.empty ~w:50 ~h:40 ();
+        buttons_column;
+      ]
+  in
+
+  (splash_layout, transition_ref)
+
+let run () =
+  (* Reference to hold the current board *)
+  let current_board_ref : Bogue.board option ref = ref None in
+
+  (* Create splash screen *)
+  let splash_layout, transition_ref = create_splash_screen () in
+
+  (* Create the board with splash screen *)
+  let board = Bogue.of_layout splash_layout in
+  current_board_ref := Some board;
+
+  (* Set up transition function *)
+  transition_ref :=
+    Some
+      (fun mode ->
+        (* Create main UI with selected mode *)
+        let main_layout = create_main_ui mode in
+        let new_board = Bogue.of_layout main_layout in
+        current_board_ref := Some new_board;
+        Bogue.run new_board);
+
   Bogue.run board
 
 (** Main entry point *)
