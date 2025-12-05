@@ -36,6 +36,10 @@ let average_features songs =
         done;
         Some sum)
 
+(** [recommend_with_seeds ~_model ~dataset ~seed_songs ~limit] computes up to
+    [limit] recommendations by comparing all songs in [dataset] to the average
+    feature vector of [seed_songs]. It excludes seed songs and ranks candidates
+    using cosine similarity. Used by the two public recommendation functions. *)
 let recommend_with_seeds ~_model ~dataset ~seed_songs ~limit =
   match average_features seed_songs with
   | None -> []

@@ -1,12 +1,11 @@
-(** AF: [t] represents a k-means model with [k] centroids in [input_dim]
-    dimensions. The centroids approximate clusters of similar songs in feature
-    space. RI: [k > 0]; [input_dim > 0]; [Array.length centroids = k]; each
-    centroid has length [input_dim]. *)
-
 type hyperparams = {
   k : int;
   max_iters : int;
 }
+(** AF: [t] represents a k-means model with [k] centroids in [input_dim]
+    dimensions. The centroids approximate clusters of similar songs in feature
+    space. RI: [k > 0]; [input_dim > 0]; [Array.length centroids = k]; each
+    centroid has length [input_dim]. *)
 
 type t = {
   hyperparams : hyperparams;
@@ -23,8 +22,10 @@ let init ~hyperparams ~input_dim =
   let centroids = Array.init k (fun _ -> zero_centroid ()) in
   { hyperparams; input_dim; centroids }
 
+(* [float_array_copy a] returns a fresh copy of array [a]. *)
 let float_array_copy a = Array.init (Array.length a) (fun i -> a.(i))
 
+(* [sq_euclidean v1 v2] returns squared Euclidean distance between vectors. *)
 let sq_euclidean v1 v2 =
   let len = Array.length v1 in
   let acc = ref 0.0 in
@@ -34,6 +35,8 @@ let sq_euclidean v1 v2 =
   done;
   !acc
 
+(* [nearest_centroid model features] returns (cid, dist) of the closest
+   centroid. *)
 let nearest_centroid model features =
   let best_idx = ref 0 in
   let best_dist = ref max_float in

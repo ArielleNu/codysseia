@@ -2,18 +2,30 @@ open Csv
 
 exception Load_error of string
 
-(* One row is a mapping of column name to value *)
 type row = (string * string) list
+(** AF: A [row] represents one CSV line after parsing, implemented as a list of
+    (column_name, value) pairs.
 
-(* A playlist CSV consists of headers and rows *)
+    RI:
+    - Column names are stored in lowercase.
+    - A row may have missing fields; missing fields appear as empty strings.
+    - No duplicate column names should appear in a row. *)
+
 type table = {
   headers : string list;
   rows : row list;
 }
+(** AF: A [table] represents a complete CSV: a header row and a list of parsed
+    data rows.
+
+    RI:
+    - [headers] is non-empty and contains unique, lowercase column names.
+    - Every row in [rows] must contain the same number of fields as [headers].
+    - There are no constraints on row order. *)
 
 let parse_float_field ~line_number field =
   try float_of_string field
-  with Failure _ ->
+  with Stdlib.Failure _ | Invalid_argument _ | Csv.Failure _ ->
     raise
       (Load_error
          (Printf.sprintf "Invalid float '%s' on line %d" field line_number))

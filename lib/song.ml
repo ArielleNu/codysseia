@@ -1,4 +1,6 @@
-(** AF: [t] represents a single track with metadata and a numeric feature vector
+(** AF: A value of type [t] represents a single track with an identifier, title,
+    artist, and numeric feature vector.
+
     RI: [features] must be non-empty. *)
 
 type t = {
