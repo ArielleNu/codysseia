@@ -1,3 +1,21 @@
+commit 14cc8454976bf9e8d31468a098fb20f6701fec67
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Fri Dec 5 14:51:10 2025 -0500
+
+    Add limit to number of outputted songs for combined artists and songs mode
+
+commit 82b11a3d7077c586c1d2a6c18c47417f03b13eef
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Fri Dec 5 14:41:55 2025 -0500
+
+    Described print usage more clearly for terminal version
+
+commit 466261d3043be595a7866a62fdc2feba4df961ae
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Fri Dec 5 14:20:57 2025 -0500
+
+    Updated gitlog.txt
+
 commit 43971b1ae1b9a1a88302467ef82e6a4df6d830e7
 Author: Benjamin Nudelman <bn278@cornell.edu>
 Date:   Fri Dec 5 14:20:31 2025 -0500
