@@ -6,6 +6,8 @@ Then within the data folder (or somewhere easily accesible) should be a csv that
 
 music_recommender train <data_path> <model_path> <k> <max_iters>
 
-This assumes "dune build" was ran prior. 
+This assumes "dune build" was ran prior.
 
 Once this is done, the command "dune exec bin/ui.exe" should open up the GUI, from which we can specify our dataset csv location, load it, and then add seeds for artist names or songs, and then click the recommend button to recieve a playlist of recommended songs.
+
+(Just to note, the UI is slightly affected when the window size of the program is changed.)
