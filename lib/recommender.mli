@@ -3,12 +3,12 @@
 val recommend_by_songs :
   model:Classifier.t ->
   dataset:Dataset.t ->
-  seed_ids:string list ->
+  seed_titles:string list ->
   limit:int ->
   Song.t list
-(** [recommend_by_songs ~model ~dataset ~seed_ids ~limit] returns up to [limit]
-    songs from [dataset] that are most similar to the songs with identifiers
-    [seed_ids], excluding the seeds themselves. *)
+(** [recommend_by_songs ~model ~dataset ~seed_titles ~limit] returns up to
+    [limit] songs from [dataset] that are most similar to the songs with
+    identifiers [seed_ids], excluding the seeds themselves. *)
 
 val recommend_by_artists :
   model:Classifier.t ->

@@ -69,11 +69,11 @@ let recommend_with_seeds ~_model ~dataset ~seed_songs ~limit =
       in
       take limit sorted
 
-let recommend_by_songs ~model ~dataset ~seed_ids ~limit =
+let recommend_by_songs ~model ~dataset ~seed_titles ~limit =
   let seed_songs =
     List.filter_map
       (fun title -> Dataset.find_by_song_title dataset title)
-      seed_ids
+      seed_titles
   in
   recommend_with_seeds ~_model:model ~dataset ~seed_songs ~limit
 

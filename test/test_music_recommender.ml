@@ -122,7 +122,8 @@ let test_recommend_basic _ =
   in
 
   let recs =
-    Recommender.recommend_by_songs ~model ~dataset:ds ~seed_ids:[ "1" ] ~limit:2
+    Recommender.recommend_by_songs ~model ~dataset:ds ~seed_titles:[ "A" ]
+      ~limit:2
   in
 
   assert_bool "no seed in results"
@@ -141,7 +142,7 @@ let test_recommend_limit_exceeds_dataset _ =
   in
 
   let recs =
-    Recommender.recommend_by_songs ~model ~dataset:ds ~seed_ids:[ "1" ]
+    Recommender.recommend_by_songs ~model ~dataset:ds ~seed_titles:[ "A" ]
       ~limit:10
   in
 
@@ -158,7 +159,7 @@ let test_recommend_unknown_seed _ =
   in
 
   let recs =
-    Recommender.recommend_by_songs ~model ~dataset:ds ~seed_ids:[ "999" ]
+    Recommender.recommend_by_songs ~model ~dataset:ds ~seed_titles:[ "999" ]
       ~limit:5
   in
 

@@ -105,14 +105,14 @@ let handle_eval data_path model_path =
     initially requests three times [limit] songs, then deduplicates and
     truncates. *)
 let handle_recommend_ids data_path model_path id_str limit_str =
-  let seed_ids = split_on_comma id_str in
+  let seed_titles = split_on_comma id_str in
   let limit = parse_int_arg "limit" limit_str in
   try
     let songs = Data_loader.load_songs data_path in
     let ds = Dataset.of_songs songs in
     let model = Classifier.load model_path in
     let recs =
-      Recommender.recommend_by_songs ~model ~dataset:ds ~seed_ids
+      Recommender.recommend_by_songs ~model ~dataset:ds ~seed_titles
         ~limit:(limit * 3)
       |> dedupe_songs_by_id |> take limit
     in

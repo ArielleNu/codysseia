@@ -95,8 +95,8 @@ module Backend = struct
         | Mode_songs ->
             (* Handle song-based recommendations *)
             let recs =
-              Recommender.recommend_by_songs ~model ~dataset:ds ~seed_ids:seeds
-                ~limit:20
+              Recommender.recommend_by_songs ~model ~dataset:ds
+                ~seed_titles:seeds ~limit:20
             in
             List.map (fun s -> (Song.title s, Song.artist s)) recs
         | Mode_artists ->
@@ -109,8 +109,8 @@ module Backend = struct
         | Mode_both ->
             (* Handle both songs and artists without partitioning *)
             let recs_songs =
-              Recommender.recommend_by_songs ~model ~dataset:ds ~seed_ids:seeds
-                ~limit:10
+              Recommender.recommend_by_songs ~model ~dataset:ds
+                ~seed_titles:seeds ~limit:10
             in
             let recs_artists =
               Recommender.recommend_by_artists ~model ~dataset:ds ~artists:seeds
