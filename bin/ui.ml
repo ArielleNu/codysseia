@@ -483,21 +483,30 @@ let create_main_ui initial_mode =
 
 (* Create splash screen and connection to main UI *)
 let create_splash_screen () =
-  (* Splash background *)
-  let splash_bg = L.opaque_bg (30, 60, 100) in
+  (* Splash background with image *)
+  let splash_bg =
+    try
+      let img = Image.create "assets/splash_bg.png" in
+      let style = Style.create ~background:(Style.Image img) () in
+      L.style_bg style
+    with _ ->
+      (* Fallback to solid color if image not found *)
+      L.opaque_bg (30, 60, 100)
+  in
 
   (* Title *)
   let title =
-    W.label ~fg:(255, 255, 255, 255) ~size:56 "OCaml Music Recommender"
+    W.label ~fg:(230, 140, 50, 255) ~size:45 "OCaml Music Recommender"
   in
-  let subtitle =
-    W.label ~fg:(200, 220, 255, 255) ~size:20 "Choose your recommendation mode"
+  let subtitle_line1 = W.label ~fg:(30, 60, 100, 255) ~size:28 "Choose your" in
+  let subtitle_line2 =
+    W.label ~fg:(30, 60, 100, 255) ~size:28 "recommendation mode"
   in
 
-  (* Create three large mode buttons*)
-  let songs_label = W.label ~size:28 "Songs Only" in
-  let artists_label = W.label ~size:28 "Artists Only" in
-  let both_label = W.label ~size:28 "Songs + Artists" in
+  (* Create three mode buttons - smaller labels *)
+  let songs_label = W.label ~size:15 "Songs Only" in
+  let artists_label = W.label ~size:15 "Artists Only" in
+  let both_label = W.label ~size:15 "Songs + Artists" in
 
   (* Placeholder for transitioning to main UI *)
   let transition_ref : (seed_mode -> unit) option ref = ref None in
@@ -524,30 +533,34 @@ let create_splash_screen () =
     both_label;
 
   let button_card label =
-    L.tower ~margins:20
-      ~background:(L.opaque_bg (70, 110, 160))
+    L.tower ~margins:15
+      ~background:(L.opaque_bg (230, 140, 50))
       [ L.resident label ]
   in
 
-  let buttons_column =
-    L.tower ~margins:25
+  let buttons_row =
+    L.flat ~margins:10
       [
         button_card songs_label;
         button_card artists_label;
         button_card both_label;
       ]
   in
-
+  let subtitle_container =
+    L.tower ~margins:0 [ L.resident subtitle_line1; L.resident subtitle_line2 ]
+  in
   let splash_layout =
-    L.tower ~margins:50 ~background:splash_bg
+    L.tower ~margins:47 ~background:splash_bg
       [
         L.resident title;
-        L.empty ~w:50 ~h:20 ();
-        L.resident subtitle;
-        L.empty ~w:50 ~h:40 ();
-        buttons_column;
+        L.empty ~w:50 ~h:80 ();
+        subtitle_container;
+        buttons_row;
+        L.empty ~w:50 ~h:130 ();
       ]
   in
+
+  L.set_size ~w:735 ~h:745 splash_layout;
 
   (splash_layout, transition_ref)
 

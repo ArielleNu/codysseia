@@ -1,4 +1,6 @@
 (library
  (name music_recommender)
  (modules song dataset classifier trainer recommender evaluator data_loader)
- (libraries csv))
+ (libraries csv)
+ (instrumentation
+  (backend bisect_ppx)))
