@@ -13,7 +13,7 @@ type table = {
 
 let parse_float_field ~line_number field =
   try float_of_string field
-  with Failure _ ->
+  with Stdlib.Failure _ | Invalid_argument _ | Csv.Failure _ ->
     raise
       (Load_error
          (Printf.sprintf "Invalid float '%s' on line %d" field line_number))

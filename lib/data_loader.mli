@@ -20,6 +20,10 @@ val normalize_features : float array -> float array
 (** Normalize a feature vector (loudness at index 6 and tempo at index 8 if
     present). *)
 
+val normalize_row : int -> string list -> string list
+(** [normalize_row header_count row] pads or trims [row] to match [header_count]
+    fields. *)
+
 val load_csv : string -> table
 (** Load a CSV file from disk into a [table]. Raises [Load_error] on file errors
     or malformed CSV. *)
