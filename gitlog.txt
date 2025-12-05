@@ -1,138 +1,349 @@
-*   ea971e1 2025-11-19 16:20 EST merge main into my branchMerge branch 'main' of github.coecis.cornell.edu:an585/codysseia into ben_classifier
-|\  
-| * 2a378e5 2025-11-18 23:53 EST Delete music_csv directory| | 
-| |  music_csv/.DS_Store              | Bin 6148 -> 0 bytes
-| |  music_csv/.gitignore             |   3 -
-| |  music_csv/.ocamlformat           |   6 --
-| |  music_csv/bin/dune               |   4 --
-| |  music_csv/bin/main.ml            |  45 ---------------
-| |  music_csv/dune                   |   1 -
-| |  music_csv/dune-project           |  26 ---------
-| |  music_csv/lib/dune               |   4 --
-| |  music_csv/lib/playlist.ml        | 103 -----------------------------------
-| |  music_csv/music_csv.opam         |  32 -----------
-| |  music_csv/test/dune              |   2 -
-| |  music_csv/test/test_music_csv.ml |   0
-| |  12 files changed, 226 deletions(-)
+commit 1a167c363514aa7683084340dc0d02eb8d6ddc8f
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Fri Dec 5 13:42:35 2025 -0500
 
-| * 55185fd 2025-11-18 23:47 EST pushing csv| | 
-| |  music_csv/.DS_Store              | Bin 0 -> 6148 bytes
-| |  music_csv/.gitignore             |   3 +
-| |  music_csv/.ocamlformat           |   6 ++
-| |  music_csv/bin/dune               |   4 ++
-| |  music_csv/bin/main.ml            |  45 +++++++++++++++
-| |  music_csv/dune                   |   1 +
-| |  music_csv/dune-project           |  26 +++++++++
-| |  music_csv/lib/dune               |   4 ++
-| |  music_csv/lib/playlist.ml        | 103 +++++++++++++++++++++++++++++++++++
-| |  music_csv/music_csv.opam         |  32 +++++++++++
-| |  music_csv/test/dune              |   2 +
-| |  music_csv/test/test_music_csv.ml |   0
-| |  12 files changed, 226 insertions(+)
+    Fixed the retrieval of songs by their name and recommending by songs or by both songs and artists. Made this choice case insenstitive.
 
-* | 01df1f7 2025-11-19 16:18 EST Merged csv loader and now all of the different components are merged together. -Added helper functions that properly called the function that removed duplicates from both the recommended list and the original dataset when training. -Added conditions to make the seeding from the GUI case insensitive -Added more functionality to the data loader to normalize the feature vectors -Updated the authors and install md files| | 
-| |  AUTHORS.md         |   7 ++
-| |  INSTALL.md         |  11 +++
-| |  bin/dune           |   8 +-
-| |  bin/terminal.ml    | 127 ++++++++++++++++++++++++++++++
-| |  bin/ui.ml          |  52 +++++++++++--
-| |  lib/data_loader.ml | 206 +++++++++++++++++++++++++++++++++++++++++++++++++
-| |  lib/dataset.ml     |   3 +-
-| |  lib/dune           |   3 +-
-| |  model.bin          | Bin 0 -> 396 bytes
-| |  9 files changed, 407 insertions(+), 10 deletions(-)
+commit 2c60a0d9a4585b66bd888c5f59bc1ebbcf32f0ba
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 10:59:53 2025 -0500
 
-* |   8f44ce4 2025-11-19 14:50 EST Merged evaluator and UI, yet to connect them together
-|\ \  
-| * | 92998f9 2025-11-18 10:48 EST Support basic record of event logs| | | 
-| | |  bin/ui.ml | 69 ++++++++++++++++++++++++++++++++++++++++++++++++++-------
-| | |  1 file changed, 61 insertions(+), 8 deletions(-)
+    Add message about the ui on window resize in INSTALL.md
 
-| * | 6f007c0 2025-11-17 18:21 EST Initialize dune project structure and add basic Bogue UI
-| |/  | |   
-| |    .gitignore             |   3 +
-| |    .ocamlformat           |   6 ++
-| |    bin/dune               |   4 ++
-| |    bin/ui.ml              | 158 +++++++++++++++++++++++++++++++++++++++++++
-| |    codysseia.opam         |  32 +++++++++
-| |    dune                   |   1 +
-| |    dune-project           |  26 +++++++
-| |    lib/dune               |   2 +
-| |    test/dune              |   2 +
-| |    test/test_codysseia.ml |   0
-| |    10 files changed, 234 insertions(+)
+commit 2457f947ce3ec89caff602dc26b4e6006316acde
+Merge: 69eac96 7456a62
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 10:57:56 2025 -0500
 
-* | a5147d6 2025-11-17 23:23 EST Improve and expand test suite| | 
-| |  test/test_music_recommender.ml | 167 +++++++++++++++++++++++++++++++++++--
-| |  1 file changed, 160 insertions(+), 7 deletions(-)
+    Merge pull request #2 from an585/arielle_ui
+    
+    Merge testing changes into main
 
-* | 914b561 2025-11-17 20:41 EST Add evaluator module| | 
-| |  lib/dune          |  3 +--
-| |  lib/evaluator.ml  | 30 ++++++++++++++++++++++++++++++
-| |  lib/evaluator.mli | 18 ++++++++++++++++++
-| |  3 files changed, 49 insertions(+), 2 deletions(-)
+commit 7456a629d631baf9bca80d54c45524fc680ca93c
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 10:57:17 2025 -0500
 
-* | 530a2e5 2025-11-17 16:35 EST Implemented classifier recommender based on cosine similarity and average of features -created one function for recommending songs based on an input of artists and another function based on an input of songs -updated bin/main.ml to actually print the usage and commented out code that would run with a proposed evaluator and data loader (from csv). it is commented out so the code builds and runs for now, until the other features are added. -added some simple test cases to the test folder, yet to add more and continue commenting code for clarity| | 
-| |  bin/main.ml                    | 65 ++++++++++++++++++++++++++++++-
-| |  lib/dune                       |  2 +-
-| |  lib/recommender.ml             | 78 ++++++++++++++++++++++++++++++++++++++
-| |  lib/recommender.mli            | 21 ++++++++++
-| |  test/test_music_recommender.ml | 44 ++++++++++++++++++++-
-| |  5 files changed, 206 insertions(+), 4 deletions(-)
+    Fix comments
 
-* | b688c61 2025-11-17 15:39 EST Implement classifier trainer and functionality with train_model function and initialization and helper functions for the classifier. -the classifier is a k-means model with k centroids, and I created the classifier file with functions such as euclidean square distance, finding the nearest centroid, and the actual training function. The model is saved as a binary file to a certain directory as specified when you run the program -also added a print usage to the main.ml file, did not call on it yet. evaluation of the classifier and the actual recommender of songs is yet to be implemented. -calling on the classifier function can also allow you to print useful metrics such as within-cluster variance. -testing has been done separately but soon to be updated in the testing file| | 
-| |  bin/main.ml        |  10 ++++
-| |  lib/classifier.ml  | 142 +++++++++++++++++++++++++++++++++++++++++++++++++
-| |  lib/classifier.mli |  36 +++++++++++++
-| |  lib/dune           |   2 +-
-| |  lib/trainer.ml     |  30 +++++++++++
-| |  lib/trainer.mli    |  12 +++++
-| |  6 files changed, 231 insertions(+), 1 deletion(-)
+commit 4cd506d38224decb54487677a850ff8ccc73ded1
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 10:53:28 2025 -0500
 
-* | 576677d 2025-11-17 14:15 EST Implement the type representations of songs and the entire dataset. completed interface files for the two types and added RI and AF for each for song, create a constructor with members such as features, id, title artist for dataset, create a list representation of the dataset of songs, and functions to split the data into batches for testing and validation. added functions to find the songs by id and by artist from the dataset reprsentation added the merged csv file from our music dataset, to be used by the classifier/model| | 
-| |  data/merged_songs.csv | 25197 ++++++++++++++++++++++++++++++++++++++++++++
-| |  lib/dataset.ml        |    75 +
-| |  lib/dataset.mli       |    30 +
-| |  lib/dune              |     4 +-
-| |  lib/song.ml           |    19 +
-| |  lib/song.mli          |    24 +
-| |  6 files changed, 25348 insertions(+), 1 deletion(-)
+    Increase unit test coverage
+    
+    - Added classifier tests for centroid bounds and  save/load round-trip
+    - Added song.make error test for empty feature vectors
+    - Added dataset tests for to_batches (normal, exact, oversized, and invalid) and  songs_by_artist (case-insensitive matching)
+    - Added trainer tests covering empty dataset errors, model training, and
+      variance computation correctness
 
-* | 9901a7a 2025-11-17 13:57 EST Implement the startup of the project
-|/  |   
-|    .gitignore                     |  3 +++
-|    .ocamlformat                   |  6 ++++++
-|    bin/dune                       |  4 ++++
-|    bin/main.ml                    |  1 +
-|    dune                           |  1 +
-|    dune-project                   | 26 ++++++++++++++++++++++++++
-|    lib/dune                       |  2 ++
-|    music_recommender.opam         | 32 ++++++++++++++++++++++++++++++++
-|    test/dune                      |  5 +++++
-|    test/test_music_recommender.ml |  6 ++++++
-|    10 files changed, 86 insertions(+)
+commit 69eac96b6f231651d0e22144cc5d1b5017f655cd
+Merge: adb25ed aaf819b
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 09:15:35 2025 -0500
 
-* 8f66201 2025-10-30 16:50 EDT Updated gitlog.txt| 
-|  gitlog.txt | 9 +++++++++
-|  1 file changed, 9 insertions(+)
+    Merge pull request #1 from an585/arielle_ui
+    
+    Merge arielle_ui branch into main
 
-* 52ccf99 2025-10-30 16:48 EDT Added my name to README.md| 
-|  README.md | 3 ++-
-|  1 file changed, 2 insertions(+), 1 deletion(-)
+commit aaf819b2f0b766c0bf430b1f7c3b5693024b6182
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 08:45:17 2025 -0500
 
-* a5aeeac 2025-10-30 13:16 EDT Name and gitlog added| 
-|  README.md  |  1 +
-|  gitlog.txt | 11 +++++++++++
-|  2 files changed, 12 insertions(+)
+    Add two missing AF/RI portions to data_loader.ml
 
-* 3a02dcb 2025-10-29 22:25 EDT added my own name to README| 
-|  README.md | 4 +++-
-|  1 file changed, 3 insertions(+), 1 deletion(-)
+commit 08554bf5f7d77472eddc347e4e6793c47900753a
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 08:37:56 2025 -0500
 
-* 7cd4c7d 2025-10-29 22:11 EDT Add name and netid to readme| 
-|  README.md | 3 +++
-|  1 file changed, 3 insertions(+)
+    Resolve conflicts with the merge of the branches
 
-* 7c82239 2025-10-29 22:06 EDT Initial commit  
-   README.md | 2 ++
-   1 file changed, 2 insertions(+)
+commit 06eeea37e5e992ef60f9e05f1962b63b8db090a1
+Merge: f5c8c93 6125dfc
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 08:09:36 2025 -0500
+
+    Merge branch 'thomas_csv' into arielle_ui
+
+commit f5c8c93252a641ad560067f6c21c38f288dff4b5
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 00:43:40 2025 -0500
+
+    Add one missing piece of AF/RI documentation to trainer.ml
+
+commit 6125dfc22a724c182f1fb898118f7fd28f993ad3
+Author: xy489 <20583+xy489@users.noreply.github.coecis.cornell.edu>
+Date:   Fri Dec 5 00:43:08 2025 -0500
+
+    write mli for data_loader
+
+commit c53de1ddd8b7c4cbeed0dc2e61c5866f74386c40
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 00:37:11 2025 -0500
+
+    Fix AF/RI documentation in song.ml
+
+commit 4dacf1d8878569d2070d57a93b7efb92281df7fb
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 00:34:47 2025 -0500
+
+    Add one missing OCamldoc comment to recommender.ml
+
+commit 7ca5ae7a1ef53b213831729b97168e6558c8fdfc
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 00:22:12 2025 -0500
+
+    Add few missing OCamldoc comments and helper comments to dataset.ml
+
+commit 3bb3e8a16882f5d665bad432e9547d16adc97055
+Author: xy489 <20583+xy489@users.noreply.github.coecis.cornell.edu>
+Date:   Fri Dec 5 00:13:36 2025 -0500
+
+     fixed parse_float_field
+    
+    minor bug in parse_float_field where it has a wrong failure because csv library shadows its own failure. The original failure was never captured.
+
+commit f9de7d8d50944c875fd8540e6574f9de9d0ff0e1
+Author: an585 <an585@cornell.edu>
+Date:   Fri Dec 5 00:06:04 2025 -0500
+
+    Add few missing OCamldoc comments to classifier.ml
+
+commit ed04d5ec0b2eeed57e1bba8881e6b876ae146553
+Author: xy489 <20583+xy489@users.noreply.github.coecis.cornell.edu>
+Date:   Thu Dec 4 23:56:02 2025 -0500
+
+    Changes made in test_music_recommender
+    
+    Added a complete test suite for data_loader.ml
+
+commit 6e6fbafd2eb512943c1ac1d181c86e8fd4be5da5
+Author: an585 <an585@cornell.edu>
+Date:   Thu Dec 4 23:52:34 2025 -0500
+
+    Refactor ui.ml with 3110 guideline compliant documentation
+    
+    - Added OCamldoc specifications for all top-level functions
+    - Documented abstraction functions and representation invariants for Backend,
+      UI state refs, and splash/main layout constructors
+
+commit 6a17de66cc37369c62a4bc01033816f70cc98a8b
+Author: an585 <an585@cornell.edu>
+Date:   Thu Dec 4 23:31:36 2025 -0500
+
+    Improve and document terminal CLI
+    
+    - Added missing OCamldoc and clarified AF/RI
+    - Simplified logic and removed duplication
+    - Ensured style matched 3110 guidelines
+
+commit c9d5d3536580627adf4eec4b5f79f320d15c4e0b
+Author: an585 <an585@cornell.edu>
+Date:   Thu Dec 4 23:14:31 2025 -0500
+
+    Improve UI with focus on the splash screen
+    
+    - Add a splash screen background
+    - Adjust the buttons so that they match the splash screen
+    - Make the 'Choose your recommendation mode' text two lines
+
+commit bbcdea9e9e2094695da055c0cfc6963c7f5dcffb
+Author: an585 <an585@cornell.edu>
+Date:   Sat Nov 29 19:28:53 2025 -0500
+
+    Add splash screen with mode selection and cards that change with themes
+    
+    - Created splash screen with three large mode buttons
+    - Ensured mode buttons (Songs, Artists, Both) transition to main UI
+    - Removed mode toggle buttons from main interface
+    - Added dynamic theme support for card backgrounds
+    - Refactored main UI into separate function with mode parameter
+    - Enhanced visuals with colored button cards
+
+commit 1a9a3a0b400cf4a5add0917bec9bfe5ff6afc6be
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Wed Nov 26 14:29:54 2025 -0500
+
+    Support more modes of recommendations
+
+commit 7288de657de443d25a2326ac669beeae048acfc3
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Wed Nov 26 13:34:02 2025 -0500
+
+    Support theme switching
+
+commit 50a4c6402cd000fc3473e7fb5974a4c5be58649d
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Tue Nov 25 11:35:53 2025 -0500
+
+    Add about button + popup window
+
+commit cc1dee1f4cf313846ab2c3a971c3bc4ab8dae51c
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Tue Nov 25 11:18:44 2025 -0500
+
+    Remove all scoll clips due to buggy behavior
+
+commit 8bed20e207986ce76a648fbbce52420b7d14cc77
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Tue Nov 25 11:08:44 2025 -0500
+
+    Add log clear button
+
+commit 612480ff28972de93262b4b8942e2df2043dbd80
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Tue Nov 25 10:57:45 2025 -0500
+
+    Add per-seed delete feature
+
+commit adb25ed799965f44310fa286831adbacad2cb3ad
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Wed Nov 19 16:38:05 2025 -0500
+
+    Added gitlog to show commit progress
+
+commit ea971e1578fc36247e508ee41707e33aef04f447
+Merge: 01df1f7 2a378e5
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Wed Nov 19 16:20:19 2025 -0500
+
+    merge main into my branchMerge branch 'main' of github.coecis.cornell.edu:an585/codysseia into ben_classifier
+
+commit 01df1f7ae6bb7218fc95c78a420a35353c476c2e
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Wed Nov 19 16:18:50 2025 -0500
+
+    Merged csv loader and now all of the different components are merged together.
+    -Added helper functions that properly called the function that removed duplicates from both the recommended list and the original dataset when training.
+    -Added conditions to make the seeding from the GUI case insensitive
+    -Added more functionality to the data loader to normalize the feature vectors
+    -Updated the authors and install md files
+
+commit 8f44ce4472079cea4ba46de77a5ba0218d36abbc
+Merge: a5147d6 92998f9
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Wed Nov 19 14:50:12 2025 -0500
+
+    Merged evaluator and UI, yet to connect them together
+
+commit 2a378e5c4526a58fa406e484e3c579d95c83fab7
+Author: xy489 <20583+xy489@users.noreply.github.coecis.cornell.edu>
+Date:   Tue Nov 18 23:53:04 2025 -0500
+
+    Delete music_csv directory
+
+commit d130e6d1870d90bcbc368dfdf5b161c5629080bc
+Author: xy489 <20583+xy489@users.noreply.github.coecis.cornell.edu>
+Date:   Tue Nov 18 23:51:04 2025 -0500
+
+    Add files via upload
+
+commit 55185fd8e11f47b3272607b2cf8d705d6ddcf144
+Author: Thomas Yi <xy489@cornell.edu>
+Date:   Tue Nov 18 23:47:35 2025 -0500
+
+    pushing csv
+
+commit 92998f9e807c6e24d63ce48141fbd344f53a2878
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Tue Nov 18 10:48:51 2025 -0500
+
+    Support basic record of event logs
+
+commit a5147d6629dfd1cb9d1ecf94232267effd789ece
+Author: an585 <an585@cornell.edu>
+Date:   Mon Nov 17 23:23:53 2025 -0500
+
+    Improve and expand test suite
+    
+    - Added evaluator, recommender, and dataset edge-case tests
+    - Updated tests to match expected exception messages
+    - Verified all tests pass via dune test
+
+commit 914b561d055924819db3fd76ce651628ab72c516
+Author: an585 <an585@cornell.edu>
+Date:   Mon Nov 17 20:41:00 2025 -0500
+
+    Add evaluator module
+    
+    - Implement evaluate and debug_report in evaluator.ml
+    - Provide full specifications in evaluator.mli
+    - Updated lib/dune to include new module
+
+commit 6f007c0127afc5b5bc49e704047cde5ced6f5354
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Mon Nov 17 18:21:01 2025 -0500
+
+    Initialize dune project structure and add basic Bogue UI
+
+commit 530a2e53e48dd6d03c69f933e1bfd9ad43942fa9
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Mon Nov 17 16:35:01 2025 -0500
+
+    Implemented classifier recommender based on cosine similarity and average of features
+    -created one function for recommending songs based on an input of artists and another function based on an input of songs
+    -updated bin/main.ml to actually print the usage and commented out code that would run with a proposed evaluator and data loader (from csv). it is commented out so the code builds and runs for now, until the other features are added.
+    -added some simple test cases to the test folder, yet to add more and continue commenting code for clarity
+
+commit b688c6146272314a548d368caf38ab0ea7f61cf8
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Mon Nov 17 15:39:34 2025 -0500
+
+    Implement classifier trainer and functionality with train_model function and initialization and helper functions for the classifier.
+    -the classifier is a k-means model with k centroids, and I created the classifier file with functions such as euclidean square distance, finding the nearest centroid, and the actual training function. The model is saved as a binary file to a certain directory as specified when you run the program
+    -also added a print usage to the main.ml file, did not call on it yet. evaluation of the classifier and the actual recommender of songs is yet to be implemented.
+    -calling on the classifier function can also allow you to print useful metrics such as within-cluster variance.
+    -testing has been done separately but soon to be updated in the testing file
+
+commit 576677d3fde3ea36a692643a6b3c9999406c17bd
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Mon Nov 17 14:15:30 2025 -0500
+
+    Implement the type representations of songs and the entire dataset.
+    completed interface files for the two types and added RI and AF for each
+    for song, create a constructor with members such as features, id, title artist
+    for dataset, create a list representation of the dataset of songs, and functions to split the data into batches for testing and validation.
+    added functions to find the songs by id and by artist from the dataset reprsentation
+    added the merged csv file from our music dataset, to be used by the classifier/model
+
+commit 9901a7ad7e2afbab505521517656cbf1a470ecbf
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Mon Nov 17 13:57:14 2025 -0500
+
+    Implement the startup of the project
+
+commit 8f662015a5e1e9e1982d144d59414091ed4cc75a
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Thu Oct 30 16:50:06 2025 -0400
+
+    Updated gitlog.txt
+
+commit 52ccf99c826c66302c14fa6f3c4b1942232a3d68
+Author: BreevoZ <yz2789@cornell.edu>
+Date:   Thu Oct 30 16:48:29 2025 -0400
+
+    Added my name to README.md
+
+commit a5aeeacd22d825cc8f824a78dcc812b8ede4305b
+Author: Thomas Yi <xy489@cornell.edu>
+Date:   Thu Oct 30 13:16:02 2025 -0400
+
+    Name and gitlog added
+
+commit 3a02dcbb7451f638d1602bf7d24d52ff7440169f
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Wed Oct 29 22:25:23 2025 -0400
+
+    added my own name to README
+
+commit 7cd4c7d5c9a204c5e555e1497673cf69d92208c4
+Author: an585 <an585@cornell.edu>
+Date:   Wed Oct 29 22:11:23 2025 -0400
+
+    Add name and netid to readme
+
+commit 7c822390e3f12b9b30973f21b6afa73b57fcdc1f
+Author: an585 <an585@cornell.edu>
+Date:   Wed Oct 29 22:06:47 2025 -0400
+
+    Initial commit
