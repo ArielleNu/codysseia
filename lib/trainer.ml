@@ -1,3 +1,12 @@
+(** AF: A value of type [stats] summarizes properties of a trained model.
+    - [within_cluster_variance] represents the mean squared distance from each
+      song to its assigned centroid.
+    - [num_clusters] is the number of clusters used during training.
+
+    RI:
+    - [within_cluster_variance] must be >= 0.
+    - [num_clusters] must be > 0. *)
+
 type stats = {
   within_cluster_variance : float;
   num_clusters : int;
