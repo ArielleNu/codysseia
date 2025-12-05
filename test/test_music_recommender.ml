@@ -446,7 +446,6 @@ let test_remove_duplicates _ =
       assert_equal "2" (List.assoc "id" row2)
   | _ -> assert_failure "unexpected dedup result"
 
-(* print_table test - just for coverage *)
 let test_print_table _ =
   let tbl =
     {
@@ -461,7 +460,6 @@ let test_print_table _ =
   in
   Data_loader.print_table tbl ~max_rows:2
 
-(* extract_artist_names *)
 let test_extract_artist_basic _ =
   let s = "['Artist A','spotify:artist:123456789012345']" in
   let names = Data_loader.extract_artist_names s in
@@ -475,7 +473,6 @@ let test_extract_artist_multiple _ =
   let names = Data_loader.extract_artist_names s in
   assert_equal [ "Artist A"; "Artist B" ] names
 
-(* song_of_row *)
 let test_song_of_row_success _ =
   let headers = [ "id"; "title"; "artist"; "feat1"; "feat2" ] in
   let tbl = { Data_loader.headers; rows = [] } in
@@ -550,7 +547,7 @@ let test_song_make_empty_features _ =
 (* ===================== TRAINER TESTS ===================== *)
 
 let test_train_model_basic _ =
-  (* Two distinct songs → nonzero variance *)
+  (* Two distinct songs or nonzero variance *)
   let s1 = make_song "1" "A" "X" [| 0.0 |] in
   let s2 = make_song "2" "B" "X" [| 10.0 |] in
   let ds = Dataset.of_songs [ s1; s2 ] in
@@ -574,7 +571,7 @@ let test_train_model_basic _ =
   assert_equal ~printer:float_printer expected stats.within_cluster_variance
 
 let test_train_model_identical_songs _ =
-  (* All features identical → variance = 0.0 *)
+  (* All features identical so variance = 0.0 *)
   let s1 = make_song "1" "A" "X" [| 5.0 |] in
   let s2 = make_song "2" "B" "X" [| 5.0 |] in
   let s3 = make_song "3" "C" "X" [| 5.0 |] in
