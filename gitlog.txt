@@ -1,3 +1,21 @@
+commit 43971b1ae1b9a1a88302467ef82e6a4df6d830e7
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Fri Dec 5 14:20:31 2025 -0500
+
+    Fixed message being printed on one test case
+
+commit a3d42f17d38b8949910475f879f6c47ba6dc4511
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Fri Dec 5 14:07:04 2025 -0500
+
+    Replaced song_ids with proper name seed_titles. Fixed 2 test cases
+
+commit 61624a0049c3a4e776e3ce42f5227b966e95461f
+Author: Benjamin Nudelman <bn278@cornell.edu>
+Date:   Fri Dec 5 13:43:32 2025 -0500
+
+    Update gitlog.txt
+
 commit 1a167c363514aa7683084340dc0d02eb8d6ddc8f
 Author: Benjamin Nudelman <bn278@cornell.edu>
 Date:   Fri Dec 5 13:42:35 2025 -0500
