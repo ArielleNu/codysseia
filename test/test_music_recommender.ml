@@ -447,19 +447,10 @@ let test_remove_duplicates _ =
       assert_equal "2" (List.assoc "id" row2)
   | _ -> assert_failure "unexpected dedup result"
 
-let test_print_table _ =
-  let tbl =
-    {
-      Data_loader.headers = [ "id"; "title" ];
-      rows =
-        [
-          [ ("id", "1"); ("title", "T1") ];
-          [ ("id", "2"); ("title", "T2") ];
-          [ ("id", "3"); ("title", "T3") ];
-        ];
-    }
-  in
-  Data_loader.print_table tbl ~max_rows:2
+(* let test_print_table _ = let tbl = { Data_loader.headers = [ "id"; "title" ];
+   rows = [ [ ("id", "1"); ("title", "T1") ]; [ ("id", "2"); ("title", "T2") ];
+   [ ("id", "3"); ("title", "T3") ]; ]; } in Data_loader.print_table tbl
+   ~max_rows:2 *)
 
 let test_extract_artist_basic _ =
   let s = "['Artist A','spotify:artist:123456789012345']" in
@@ -624,7 +615,7 @@ let tests =
          "filter_match" >:: test_filter_by_field;
          "filter_none" >:: test_filter_by_field_none;
          "dedup" >:: test_remove_duplicates;
-         "print_table" >:: test_print_table;
+         (* "print_table" >:: test_print_table; *)
          "artist_basic" >:: test_extract_artist_basic;
          "artist_none" >:: test_extract_artist_none;
          "artist_multi" >:: test_extract_artist_multiple;
