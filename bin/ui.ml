@@ -110,11 +110,11 @@ module Backend = struct
             (* Handle both songs and artists without partitioning *)
             let recs_songs =
               Recommender.recommend_by_songs ~model ~dataset:ds
-                ~seed_titles:seeds ~limit:10
+                ~seed_titles:seeds ~limit:9
             in
             let recs_artists =
               Recommender.recommend_by_artists ~model ~dataset:ds ~artists:seeds
-                ~limit:10
+                ~limit:9
             in
 
             (* Combine results from both recommendations *)
