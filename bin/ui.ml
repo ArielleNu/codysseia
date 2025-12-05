@@ -7,6 +7,13 @@ open Music_recommender
 module W = Widget
 module L = Layout
 
+(* Define the seed_mode type globally in the file *)
+
+type seed_mode =
+  | Mode_songs
+  | Mode_artists
+  | Mode_both
+
 (* ========= Backend ========= *)
 
 (** [Backend] stores the currently loaded dataset and classifier model in
@@ -74,7 +81,8 @@ module Backend = struct
       list of [(song_title, artist)] recommendations based on [seeds]. If there
       is no dataset or no model, it returns a singleton list containing an
       informative message instead. *)
-  let recommend (seeds : string list) : (string * string) list =
+  let recommend (mode : seed_mode) (seeds : string list) :
+      (string * string) list =
     match (!dataset_ref, !model_ref) with
     | None, _ -> [ ("Load a CSV dataset first.", "") ]
     | _, None ->
@@ -83,14 +91,35 @@ module Backend = struct
             "" );
         ]
     | Some ds, Some model -> (
-        match seeds with
-        | [] -> [ ("Add some favorite songs/artists first.", "") ]
-        | _ ->
+        match mode with
+        | Mode_songs ->
+            (* Handle song-based recommendations *)
+            let recs =
+              Recommender.recommend_by_songs ~model ~dataset:ds ~seed_ids:seeds
+                ~limit:20
+            in
+            List.map (fun s -> (Song.title s, Song.artist s)) recs
+        | Mode_artists ->
+            (* Handle artist-based recommendations *)
             let recs =
               Recommender.recommend_by_artists ~model ~dataset:ds ~artists:seeds
                 ~limit:20
             in
-            List.map (fun s -> (Song.title s, Song.artist s)) recs)
+            List.map (fun s -> (Song.title s, Song.artist s)) recs
+        | Mode_both ->
+            (* Handle both songs and artists without partitioning *)
+            let recs_songs =
+              Recommender.recommend_by_songs ~model ~dataset:ds ~seed_ids:seeds
+                ~limit:10
+            in
+            let recs_artists =
+              Recommender.recommend_by_artists ~model ~dataset:ds ~artists:seeds
+                ~limit:10
+            in
+
+            (* Combine results from both recommendations *)
+            let combined_recs = recs_songs @ recs_artists in
+            List.map (fun s -> (Song.title s, Song.artist s)) combined_recs)
 end
 
 (* ========= UI ========= *)
@@ -154,12 +183,6 @@ let card ?(pad = 12) content =
   let lay = L.tower ~margins:pad ~background:light_card_bg [ content ] in
   card_layouts := lay :: !card_layouts;
   lay
-
-(** Mode describing how the UI conceptually interprets user seeds. *)
-type seed_mode =
-  | Mode_songs
-  | Mode_artists
-  | Mode_both
 
 (** [create_main_ui initial_mode] constructs the main recommender dashboard
     layout for the given [initial_mode].
@@ -405,7 +428,7 @@ let create_main_ui initial_mode =
   (* Generate recommendations. *)
   W.on_click
     ~click:(fun _ ->
-      let recs = Backend.recommend !seeds in
+      let recs = Backend.recommend !current_mode !seeds in
       let mode_str = mode_to_string !current_mode in
       let lines =
         match recs with

@@ -75,6 +75,21 @@ let find_by_id ds wanted_id =
   in
   search 0
 
+(* [find_by_song_title ds wanted_title] returns all songs in [ds] whose song
+   name matches [wanted_title]. Order is preserved. *)
+let find_by_song_title ds wanted_title =
+  let rec search i =
+    if i = size ds then None
+    else
+      let s = ds.songs.(i) in
+      if
+        String.lowercase_ascii (Song.title s)
+        = String.lowercase_ascii wanted_title
+      then Some s
+      else search (i + 1)
+  in
+  search 0
+
 (* [songs_by_artist ds artist_name] returns all songs in [ds] whose artist name
    matches [artist_name] (case-insensitive). Order is preserved. *)
 let songs_by_artist ds artist_name =

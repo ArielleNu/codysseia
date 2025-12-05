@@ -25,6 +25,10 @@ val find_by_id : t -> string -> Song.t option
 (** [find_by_id ds id] is [Some s] if a song with identifier [id] exists in
     [ds], or [None] otherwise. *)
 
+val find_by_song_title : t -> string -> Song.t option
+(** [find_by_song_title ds title] returns all songs in [ds] whose primary song
+    name equals [title]. *)
+
 val songs_by_artist : t -> string -> Song.t list
 (** [songs_by_artist ds artist] returns all songs in [ds] whose primary artist
     name equals [artist]. *)
