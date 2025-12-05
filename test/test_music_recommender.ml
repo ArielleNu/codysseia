@@ -32,6 +32,38 @@ let test_dataset_roundtrip _ =
   assert_equal ~printer:int_printer 2 (List.length lst);
   assert_equal ~printer:string_printer "1" (Song.id (List.hd lst))
 
+let test_songs_by_artist_none _ =
+  let s1 = make_song "1" "A" "X" [| 0.0 |] in
+  let s2 = make_song "2" "B" "Y" [| 0.0 |] in
+  let ds = Dataset.of_songs [ s1; s2 ] in
+  let out = Dataset.songs_by_artist ds "Z" in
+  assert_equal 0 (List.length out)
+
+let test_songs_by_artist_single _ =
+  let s1 = make_song "1" "A" "X" [| 0.0 |] in
+  let s2 = make_song "2" "B" "Y" [| 0.0 |] in
+  let ds = Dataset.of_songs [ s1; s2 ] in
+  let out = Dataset.songs_by_artist ds "X" in
+  assert_equal 1 (List.length out);
+  assert_equal "1" (Song.id (List.hd out))
+
+let test_songs_by_artist_multiple _ =
+  let s1 = make_song "1" "A" "X" [| 0.0 |] in
+  let s2 = make_song "2" "B" "X" [| 0.0 |] in
+  let s3 = make_song "3" "C" "Y" [| 0.0 |] in
+  let ds = Dataset.of_songs [ s1; s2; s3 ] in
+  let out = Dataset.songs_by_artist ds "X" in
+  assert_equal [ "1"; "2" ] (List.map Song.id out)
+
+let test_songs_by_artist_case_insensitive _ =
+  let s1 = make_song "1" "A" "Taylor Swift" [| 0.0 |] in
+  let s2 = make_song "2" "B" "TAYLOR SWIFT" [| 0.0 |] in
+  let s3 = make_song "3" "C" "Other" [| 0.0 |] in
+  let ds = Dataset.of_songs [ s1; s2; s3 ] in
+
+  let out = Dataset.songs_by_artist ds "taylor swift" in
+  assert_equal [ "1"; "2" ] (List.map Song.id out)
+
 let test_dataset_split_invalid_frac _ =
   let s = make_song "1" "A" "X" [| 0.5 |] in
   let ds = Dataset.of_songs [ s ] in
@@ -41,6 +73,37 @@ let test_dataset_split_invalid_frac _ =
       ignore (Dataset.train_val_split ~val_frac:(-0.1) ds));
   assert_raises expected (fun () ->
       ignore (Dataset.train_val_split ~val_frac:1.5 ds))
+
+let test_to_batches_invalid_size _ =
+  let s = make_song "1" "A" "X" [| 1.0 |] in
+  let ds = Dataset.of_songs [ s ] in
+  let expected =
+    Invalid_argument "Error: the size of the batch must be greater than zero"
+  in
+  assert_raises expected (fun () ->
+      ignore (Dataset.to_batches ~batch_size:0 ds));
+  assert_raises expected (fun () ->
+      ignore (Dataset.to_batches ~batch_size:(-5) ds))
+
+let test_to_batches_exact _ =
+  let s1 = make_song "1" "A" "X" [| 0.0 |] in
+  let s2 = make_song "2" "B" "X" [| 0.0 |] in
+  let s3 = make_song "3" "C" "X" [| 0.0 |] in
+  let s4 = make_song "4" "D" "X" [| 0.0 |] in
+  let ds = Dataset.of_songs [ s1; s2; s3; s4 ] in
+
+  let batches = Dataset.to_batches ~batch_size:2 ds in
+  assert_equal 2 (List.length batches);
+  assert_equal 2 (List.length (List.nth batches 0));
+  assert_equal 2 (List.length (List.nth batches 1))
+
+let test_to_batches_leftover _ =
+  let mk i = make_song (string_of_int i) "T" "A" [| 0.0 |] in
+  let ds = Dataset.of_songs (List.init 5 mk) in
+
+  let batches = Dataset.to_batches ~batch_size:2 ds in
+  let sizes = List.map List.length batches in
+  assert_equal [ 2; 2; 1 ] sizes
 
 (* ===================== RECOMMENDER TESTS ===================== *)
 
@@ -101,6 +164,53 @@ let test_recommend_unknown_seed _ =
 
   (* Unknown ID yields no recommendations *)
   assert_equal ~printer:int_printer 0 (List.length recs)
+
+(* ===================== CLASSIFIER TESTS ===================== *)
+
+let test_centroid_valid _ =
+  let s1 = make_song "1" "A" "X" [| 1.0; 2.0 |] in
+  let s2 = make_song "2" "B" "Y" [| 3.0; 4.0 |] in
+  let songs = [ s1; s2 ] in
+  let hyper = { Classifier.k = 2; max_iters = 5 } in
+  let model =
+    Classifier.init ~hyperparams:hyper ~input_dim:2 |> fun m ->
+    Classifier.train m songs
+  in
+  (* centroid 0 should be a float array of length 2 *)
+  let c0 = Classifier.centroid model 0 in
+  assert_equal ~printer:int_printer 2 (Array.length c0)
+
+let test_centroid_invalid_index _ =
+  let s = make_song "1" "A" "X" [| 1.0 |] in
+  let model =
+    Classifier.init ~hyperparams:{ k = 1; max_iters = 1 } ~input_dim:1
+    |> fun m -> Classifier.train m [ s ]
+  in
+  let expected = Invalid_argument "Error: invalid cluster index" in
+  assert_raises expected (fun () -> ignore (Classifier.centroid model (-1)));
+  assert_raises expected (fun () -> ignore (Classifier.centroid model 999))
+
+let test_save_and_load_model _ =
+  let s1 = make_song "1" "A" "X" [| 0.5 |] in
+  let s2 = make_song "2" "B" "Y" [| 1.5 |] in
+  let songs = [ s1; s2 ] in
+  let hyper = { Classifier.k = 1; max_iters = 5 } in
+  let model =
+    Classifier.init ~hyperparams:hyper ~input_dim:1 |> fun m ->
+    Classifier.train m songs
+  in
+
+  (* Save and reload *)
+  let path = Filename.temp_file "classifier_save" ".bin" in
+  Classifier.save model path;
+  let loaded = Classifier.load path in
+
+  (* Models should behave identically *)
+  let cid1 = Classifier.cluster_id loaded s1 in
+  let cid2 = Classifier.cluster_id loaded s2 in
+
+  assert_equal ~printer:int_printer cid1 (Classifier.cluster_id model s1);
+  assert_equal ~printer:int_printer cid2 (Classifier.cluster_id model s2)
 
 (* ===================== EVALUATOR TESTS ===================== *)
 
@@ -431,6 +541,51 @@ let test_load_songs_dedup _ =
   let songs = Data_loader.load_songs p in
   assert_equal 2 (List.length songs)
 
+let test_song_make_empty_features _ =
+  match Song.make ~id:"x" ~title:"Empty" ~artist:"A" ~features:[||] with
+  | _ -> assert_failure "Expected Invalid_argument"
+  | exception Invalid_argument msg ->
+      assert_equal "Error for song.make: features must be non-empty" msg
+
+(* ===================== TRAINER TESTS ===================== *)
+
+let test_train_model_basic _ =
+  (* Two distinct songs → nonzero variance *)
+  let s1 = make_song "1" "A" "X" [| 0.0 |] in
+  let s2 = make_song "2" "B" "X" [| 10.0 |] in
+  let ds = Dataset.of_songs [ s1; s2 ] in
+
+  let hyper = { Classifier.k = 1; max_iters = 10 } in
+  let model, stats = Trainer.train_model ~hyperparams:hyper ds in
+
+  assert_equal ~printer:int_printer 1 stats.num_clusters;
+
+  (* Compute expected variance *)
+  let sum_d, count =
+    List.fold_left
+      (fun (s, c) song ->
+        let cid = Classifier.cluster_id model song in
+        let d = Classifier.distance model song cid in
+        (s +. d, c + 1))
+      (0.0, 0) (Dataset.to_list ds)
+  in
+  let expected = sum_d /. float_of_int count in
+
+  assert_equal ~printer:float_printer expected stats.within_cluster_variance
+
+let test_train_model_identical_songs _ =
+  (* All features identical → variance = 0.0 *)
+  let s1 = make_song "1" "A" "X" [| 5.0 |] in
+  let s2 = make_song "2" "B" "X" [| 5.0 |] in
+  let s3 = make_song "3" "C" "X" [| 5.0 |] in
+  let ds = Dataset.of_songs [ s1; s2; s3 ] in
+
+  let hyper = { Classifier.k = 1; max_iters = 10 } in
+  let _, stats = Trainer.train_model ~hyperparams:hyper ds in
+
+  assert_equal ~printer:float_printer 0.0 stats.within_cluster_variance;
+  assert_equal ~printer:int_printer 1 stats.num_clusters
+
 (* ===================== TEST SUITE ===================== *)
 
 let tests =
@@ -439,10 +594,20 @@ let tests =
          "dataset_split" >:: test_dataset_split;
          "dataset_roundtrip" >:: test_dataset_roundtrip;
          "dataset_split_invalid_frac" >:: test_dataset_split_invalid_frac;
+         "to_batches_invalid" >:: test_to_batches_invalid_size;
+         "to_batches_exact" >:: test_to_batches_exact;
+         "to_batches_leftover" >:: test_to_batches_leftover;
+         "songs_by_artist_none" >:: test_songs_by_artist_none;
+         "songs_by_artist_single" >:: test_songs_by_artist_single;
+         "songs_by_artist_multiple" >:: test_songs_by_artist_multiple;
+         "songs_by_artist_case" >:: test_songs_by_artist_case_insensitive;
          "recommend_basic" >:: test_recommend_basic;
          "recommend_limit_exceeds_dataset"
          >:: test_recommend_limit_exceeds_dataset;
          "recommend_unknown_seed" >:: test_recommend_unknown_seed;
+         "centroid_valid" >:: test_centroid_valid;
+         "centroid_invalid" >:: test_centroid_invalid_index;
+         "classifier_save_load" >:: test_save_and_load_model;
          "evaluator_simple" >:: test_evaluator_simple;
          "evaluator_single_song" >:: test_evaluator_single_song;
          "debug_report_nonempty" >:: test_debug_report_nonempty;
@@ -471,6 +636,9 @@ let tests =
          "song_missing_feature" >:: test_song_of_row_missing_feature;
          "song_invalid_float" >:: test_song_of_row_invalid_float;
          "load_songs_dedup" >:: test_load_songs_dedup;
+         "song_make_empty_features" >:: test_song_make_empty_features;
+         "trainer_basic" >:: test_train_model_basic;
+         "trainer_identical" >:: test_train_model_identical_songs;
        ]
 
 let () = run_test_tt_main tests
