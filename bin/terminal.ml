@@ -8,7 +8,8 @@ open Music_recommender
     available subcommands and their arguments. *)
 let print_usage () =
   prerr_endline
-    "Usage:\n\
+    "Usage (If terminal version was run as main program, otherwise use dune exec\n\
+    \    bin/terminal.exe -- ...):\n\
     \  music_recommender train <data_path> <model_path> <k> <max_iters>\n\
     \  music_recommender eval <data_path> <model_path>\n\
     \  music_recommender recommend_ids <data_path> <model_path> \
